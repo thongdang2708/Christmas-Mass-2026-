@@ -1,0 +1,211 @@
+import { expect, test } from '@playwright/test';
+import { caption, fakeSpeech, makeWav, watchErrors } from './helpers';
+
+const debug = (page: import('@playwright/test').Page, fn: string) => page.evaluate(`(() => { const m = window.__thanhLe; return ${fn}; })()`);
+
+test.describe('Start screen and 3D scene', () => {
+  test('shows the Mass, the 16 parts and the voice status, then starts on click', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true });
+    const errors = watchErrors(page);
+    await page.goto('/');
+    await expect(page.locator('#start-title')).toHaveText(/Lễ Thánh Gia Thất/);
+    await expect(page.locator('#start-date')).toHaveText('Chúa Nhật 27/12/2026');
+    await expect(page.locator('#chapters button')).toHaveCount(16);
+    await expect(page.locator('#voice-info')).toContainText('Fake Tiếng Việt');
+    await expect(page.locator('#credit a')).toHaveAttribute('href', 'https://i-catholic.org/lich-phung-vu/2026-12-27');
+
+    await page.click('#start-btn');
+    await expect(page.locator('#start')).toHaveClass(/hidden/);
+    await expect(caption(page)).toContainText('Các mục đồng hối hả ra đi');
+    await expect(page.locator('#cue-title')).toContainText('Ca nhập lễ');
+    await expect.poll(() => debug(page, 'm.started')).toBe(true);
+    errors.check();
+  });
+
+  test('renders the church with WebGL (not a blank canvas)', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true });
+    await page.goto('/?cue=14&quality=high');
+    await page.waitForTimeout(2500);
+    const stats = await page.evaluate(() => {
+      const c = document.querySelector('canvas')!;
+      const gl = c.getContext('webgl2', { preserveDrawingBuffer: true }) as WebGL2RenderingContext;
+      return { w: c.width, h: c.height, webgl: !!gl };
+    });
+    expect(stats.webgl).toBe(true);
+    const png = await page.locator('canvas').screenshot();
+    expect(png.length).toBeGreaterThan(60_000); // a detailed render, a blank canvas compresses to a few KB
+  });
+});
+
+test('the church has its Catholic furnishings', async ({ page }) => {
+  await fakeSpeech(page, { vietnamese: true });
+  await page.goto('/?cue=1');
+  await expect.poll(() => debug(page, 'm.started')).toBe(true);
+  const counts = await debug(page, `(() => {
+    const lights = []; let meshes = 0;
+    m.church.group.traverse(o => { if (o.isMesh) meshes++; if (o.isPointLight) lights.push(o.color.getHexString()); });
+    return { meshes, redLamp: lights.includes('ff2a1a') };
+  })()`) as any;
+  expect(counts.redLamp).toBe(true); // sanctuary lamp burning near the tabernacle
+  expect(counts.meshes).toBeGreaterThan(300); // crucifix, tabernacle, statues, Stations, retable…
+});
+
+test.describe('Voice', () => {
+  test('browser Vietnamese voice: the priest speaks vi-VN with a lower pitch and his lips move', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true, ms: 4000 });
+    const errors = watchErrors(page);
+    await page.goto('/?cue=1');
+    await expect(caption(page)).toContainText('Nhân danh Cha và Con và Thánh Thần.');
+    await expect(caption(page).locator('.mode')).toHaveText('🗣 Giọng trình duyệt');
+    await expect(caption(page).locator('.who')).toHaveText('Linh mục');
+    await expect.poll(() => debug(page, "m.voice.level('priest')")).toBeGreaterThan(0.2);
+    const said = await page.evaluate(() => (window as any).__said);
+    expect(said[0]).toMatchObject({ text: 'Nhân danh Cha và Con và Thánh Thần.', lang: 'vi-VN', voice: 'Fake Tiếng Việt' });
+    expect(said[0].pitch).toBeLessThan(1);
+    // the congregation answers next, as a prompt (after the 4 s fake utterance)
+    await expect(caption(page)).toContainText('Amen.', { timeout: 20_000 });
+    await expect(caption(page).locator('.who')).toHaveText('Cộng đoàn thưa');
+    errors.check();
+  });
+
+  test('long texts are spoken sentence by sentence (Chrome cuts long utterances)', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true, ms: 100 });
+    await page.goto('/?cue=9'); // homily
+    await expect.poll(async () => (await page.evaluate(() => (window as any).__said)).length).toBeGreaterThan(2);
+    const said: { text: string }[] = await page.evaluate(() => (window as any).__said);
+    expect(said[0].text).toBe('Anh chị em thân mến, ông Áp-ra-ham đã tin vào lời hứa của Thiên Chúa, ngay cả khi mọi sự dường như không thể.');
+    for (const s of said) expect(s.text.length).toBeLessThan(200);
+  });
+
+  test('no Vietnamese voice installed: captions only, and the Mass still advances', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: false });
+    const errors = watchErrors(page);
+    await page.goto('/?speed=4');
+    await expect(page.locator('#voice-info')).toContainText('chỉ hiện phụ đề');
+    await page.click('#start-btn');
+    await expect(caption(page)).toContainText('Nhân danh Cha', { timeout: 30_000 });
+    await expect(caption(page).locator('.mode')).toHaveText('💬 Phụ đề');
+    expect(await page.evaluate(() => (window as any).__said.length)).toBe(0);
+    await expect(caption(page)).toContainText('Amen.', { timeout: 15_000 });
+    errors.check();
+  });
+
+  test('recorded voice plays as 3D positional audio from the priest, with lips moving', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true, ms: 400 });
+    const errors = watchErrors(page);
+    // serve a fake recording for the first line of "chao" without touching public/
+    await page.route('**/audio/2026-12-27/manifest.json', r => r.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ chao_01: { file: 'chao_01.wav', text: 'Nhân danh Cha và Con và Thánh Thần.', voice: 'recorded' } }),
+    }));
+    await page.route('**/audio/2026-12-27/chao_01.wav', r => r.fulfill({ contentType: 'audio/wav', body: makeWav(4) }));
+    await page.goto('/?cue=1');
+    await expect(caption(page)).toContainText('Nhân danh Cha và Con và Thánh Thần.');
+    await expect(caption(page).locator('.mode')).toHaveText('🔊 Giọng 3D');
+
+    const audio = await debug(page, `(() => {
+      const a = m.priest.head.children.find(c => c.type === 'Audio' && c.panner);
+      const p = new m.priest.head.position.constructor();
+      a.getWorldPosition(p);
+      return { playing: a.isPlaying, duration: a.buffer && a.buffer.duration, ctx: a.context.state, x: p.x, y: p.y, z: p.z,
+               reverb: a.getFilters().length };
+    })()`) as any;
+    expect(audio.playing).toBe(true);
+    expect(audio.ctx).toBe('running');
+    expect(audio.duration).toBeCloseTo(4, 1);
+    expect(audio.reverb).toBe(1);
+    // the sound source is at the priest's head, behind the altar
+    expect(audio.z).toBeCloseTo(-14.3, 0);
+    expect(audio.y).toBeGreaterThan(1.8);
+    await expect.poll(() => debug(page, "m.voice.level('priest')")).toBeGreaterThan(0.15);
+    // the browser engine was not used for the recorded line
+    expect((await page.evaluate(() => (window as any).__said)).map((s: any) => s.text)).not.toContain('Nhân danh Cha và Con và Thánh Thần.');
+    // after the 4 s recording the people answer
+    await expect(caption(page)).toContainText('Amen.', { timeout: 15_000 });
+    errors.check();
+  });
+
+  test('a recording whose text no longer matches the content is not used', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true });
+    await page.route('**/audio/2026-12-27/manifest.json', r => r.fulfill({
+      contentType: 'application/json', body: JSON.stringify({ chao_01: { file: 'chao_01.wav', text: 'old text', voice: 'recorded' } }),
+    }));
+    await page.goto('/?cue=1');
+    await expect(caption(page).locator('.mode')).toHaveText('🗣 Giọng trình duyệt');
+  });
+});
+
+test.describe('Controls', () => {
+  test('chapters, next/previous, pause/resume (button and space bar)', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true, ms: 800 });
+    const errors = watchErrors(page);
+    await page.goto('/');
+    await page.click('#start-btn');
+    await page.locator('#chapters button', { hasText: /^Tin Mừng/ }).click();
+    await expect(page.locator('#cue-title')).toContainText('Tin Mừng (Lc 2,22-40)');
+    await expect(page.locator('#chapters button.active')).toContainText('Tin Mừng');
+    await page.click('#btn-next');
+    await expect(page.locator('#cue-title')).toContainText('Bài giảng');
+    await page.click('#btn-prev');
+    await expect(page.locator('#cue-title')).toContainText('Tin Mừng');
+
+    await expect(caption(page)).toContainText('Chúa ở cùng anh chị em.', { timeout: 20_000 });
+    await page.click('#btn-play');
+    await expect(page.locator('#btn-play')).toHaveText('▶');
+    expect(await debug(page, 'm.runner.paused')).toBe(true);
+    const frozen = await caption(page).innerText();
+    await page.waitForTimeout(3000);
+    expect(await caption(page).innerText()).toBe(frozen);
+
+    await page.keyboard.press('Space');
+    await expect(page.locator('#btn-play')).toHaveText('❚❚');
+    await expect(caption(page)).not.toHaveText(frozen, { timeout: 10_000 });
+    errors.check();
+  });
+
+  test('dragging the view switches to manual camera; the button restores automatic', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true });
+    await page.goto('/?cue=2');
+    await expect(page.locator('#btn-auto')).toHaveClass(/on/);
+    await page.mouse.move(400, 300); await page.mouse.down(); await page.mouse.move(600, 320, { steps: 5 }); await page.mouse.up();
+    await expect(page.locator('#btn-auto')).not.toHaveClass(/on/);
+    await page.click('#btn-auto');
+    await expect(page.locator('#btn-auto')).toHaveClass(/on/);
+  });
+
+  test('phone layout: the parts list opens from the menu button', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/?cue=0');
+    await expect(page.locator('#btn-menu')).toBeVisible();
+    await expect(page.locator('#panel')).not.toHaveClass(/open/);
+    await page.click('#btn-menu');
+    await expect(page.locator('#panel')).toHaveClass(/open/);
+    await page.locator('#chapters button', { hasText: 'Bài giảng' }).click();
+    await expect(page.locator('#cue-title')).toContainText('Bài giảng');
+  });
+});
+
+test.describe('Whole Mass', () => {
+  test('plays from the entrance to the final hymn without errors (×80 speed)', async ({ page }) => {
+    test.setTimeout(420_000);
+    await fakeSpeech(page, { vietnamese: false });
+    const errors = watchErrors(page);
+    await page.goto('/?speed=80');
+    await page.click('#start-btn');
+    const seen = new Set<string>();
+    const deadline = Date.now() + 360_000;
+    while (Date.now() < deadline) {
+      seen.add((await page.locator('#cue-title').innerText()).split(' · ')[1]?.split(' (')[0] ?? '');
+      if ((await caption(page).innerText()).includes('Mừng Chúa Giáng Sinh! Chúc anh chị em')) break;
+      await page.waitForTimeout(200);
+    }
+    await expect(caption(page)).toContainText('Mừng Chúa Giáng Sinh! Chúc anh chị em');
+    for (const part of ['Ca nhập lễ', 'Kinh Vinh Danh', 'Bài đọc 1', 'Tin Mừng', 'Bài giảng', 'Kinh Nguyện Thánh Thể', 'Phép lành và giải tán', 'Ca kết lễ']) {
+      expect(seen, part).toContain(part);
+    }
+    // the priest walked out at the end
+    expect(await debug(page, 'm.priest.root.position.z')).toBeGreaterThan(14);
+    errors.check();
+  });
+});

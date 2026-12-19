@@ -1,0 +1,272 @@
+{
+  "id": "2026-12-27",
+  "date": "Chúa Nhật 27/12/2026",
+  "celebration": "Lễ Thánh Gia Thất: Chúa Giê-su, Đức Ma-ri-a và Thánh Giu-se",
+  "rank": "Lễ kính · Mùa Giáng Sinh · Năm B",
+  "color": "Trắng",
+  "source": {
+    "url": "https://i-catholic.org/lich-phung-vu/2026-12-27",
+    "missalUrl": "https://i-catholic.org/lich-phung-vu/2026-12-27/sach-le",
+    "credit": "Bài đọc: bản dịch Nhóm Phiên dịch Các Giờ Kinh Phụng Vụ · © Tổng Giáo phận Tp.HCM · qua i-Catholic"
+  },
+  "cues": [
+    {
+      "id": "nhap_le",
+      "chapter": "Nghi thức đầu lễ",
+      "title": "Ca nhập lễ",
+      "ref": "Lc 2,16",
+      "camera": "procession",
+      "posture": "stand",
+      "priestAt": "altar",
+      "lines": [
+        { "speaker": "choir", "text": "Các mục đồng hối hả ra đi…  (Ca nhập lễ, Lc 2,16)", "hold": 11 },
+        { "speaker": "none", "gesture": "bow", "hold": 2.5, "text": "(Linh mục cúi chào và hôn bàn thờ)" }
+      ]
+    },
+    {
+      "id": "chao",
+      "chapter": "Nghi thức đầu lễ",
+      "title": "Dấu Thánh Giá và lời chào",
+      "camera": "altar",
+      "posture": "stand",
+      "priestAt": "altar",
+      "lines": [
+        { "speaker": "priest", "gesture": "signCross", "text": "Nhân danh Cha và Con và Thánh Thần." },
+        { "speaker": "congregation", "text": "Amen." },
+        { "speaker": "priest", "pose": "greet", "text": "Ân sủng của Đức Giê-su Ki-tô, Chúa chúng ta, tình yêu của Chúa Cha, và ơn hiệp thông của Chúa Thánh Thần, ở cùng tất cả anh chị em." },
+        { "speaker": "congregation", "text": "Và ở cùng cha." },
+        { "speaker": "priest", "pose": "preach", "text": "Anh chị em thân mến, trong tuần Bát Nhật Giáng Sinh, Hội Thánh mừng kính Thánh Gia Thất: Chúa Giê-su, Đức Ma-ri-a và thánh Giu-se. Để xứng đáng cử hành mầu nhiệm thánh, chúng ta hãy thành thật nhìn nhận tội lỗi mình." },
+        { "speaker": "none", "pose": "join", "hold": 3, "text": "(Thinh lặng giây lát)" },
+        { "speaker": "congregation", "text": "Tôi thú nhận cùng Thiên Chúa toàn năng, và cùng anh chị em, tôi đã phạm tội nhiều trong tư tưởng, lời nói, việc làm và những điều thiếu sót." },
+        { "speaker": "priest", "pose": "join", "text": "Xin Thiên Chúa toàn năng thương xót chúng ta, tha tội chúng ta, và dẫn đưa chúng ta đến sự sống đời đời." },
+        { "speaker": "congregation", "text": "Amen." }
+      ]
+    },
+    {
+      "id": "vinh_danh",
+      "chapter": "Nghi thức đầu lễ",
+      "title": "Kinh Vinh Danh",
+      "camera": "nave",
+      "posture": "stand",
+      "priestAt": "altar",
+      "lines": [
+        { "speaker": "priest", "pose": "join", "text": "Vinh danh Thiên Chúa trên các tầng trời." },
+        { "speaker": "choir", "text": "(Ca đoàn và cộng đoàn hát tiếp Kinh Vinh Danh)", "hold": 8, "sfx": "bells" }
+      ]
+    },
+    {
+      "id": "nguyen_nhap_le",
+      "chapter": "Nghi thức đầu lễ",
+      "title": "Lời nguyện nhập lễ",
+      "camera": "altar",
+      "posture": "stand",
+      "priestAt": "altar",
+      "lines": [
+        { "speaker": "priest", "pose": "join", "text": "Chúng ta hãy cầu nguyện." },
+        { "speaker": "none", "hold": 2.5, "text": "(Thinh lặng giây lát)" },
+        { "speaker": "priest", "pose": "orans", "ref": "Lời nguyện nhập lễ (Sách Lễ)", "text": "" },
+        { "speaker": "congregation", "text": "Amen." }
+      ]
+    },
+    {
+      "id": "bai_doc_1",
+      "chapter": "Phụng vụ Lời Chúa",
+      "title": "Bài đọc 1",
+      "ref": "St 15,1-6; 21,1-3",
+      "camera": "ambo",
+      "posture": "sit",
+      "priestAt": "chair",
+      "lectorAt": "ambo",
+      "lines": [
+        { "speaker": "lector", "text": "Bài trích sách Sáng thế." },
+        { "speaker": "lector", "ref": "St 15,1-6; 21,1-3", "text": "" },
+        { "speaker": "lector", "text": "Đó là Lời Chúa." },
+        { "speaker": "congregation", "text": "Tạ ơn Chúa." }
+      ]
+    },
+    {
+      "id": "dap_ca",
+      "chapter": "Phụng vụ Lời Chúa",
+      "title": "Đáp ca",
+      "ref": "Tv 104,1-2.3-4.5-6.8-9 (Đ. c.7a.8a)",
+      "camera": "ambo",
+      "posture": "sit",
+      "priestAt": "chair",
+      "lectorAt": "ambo",
+      "lines": [
+        { "speaker": "cantor", "text": "Chính Đức Chúa là Thiên Chúa chúng ta, giao ước đã lập ra, muôn đời Người nhớ mãi." },
+        { "speaker": "congregation", "text": "Chính Đức Chúa là Thiên Chúa chúng ta, giao ước đã lập ra, muôn đời Người nhớ mãi." },
+        { "speaker": "cantor", "ref": "Tv 104, các câu xướng", "text": "" }
+      ]
+    },
+    {
+      "id": "bai_doc_2",
+      "chapter": "Phụng vụ Lời Chúa",
+      "title": "Bài đọc 2",
+      "ref": "Hr 11,8.11-12.17-19",
+      "camera": "ambo",
+      "posture": "sit",
+      "priestAt": "chair",
+      "lectorAt": "ambo",
+      "lines": [
+        { "speaker": "lector", "text": "Bài trích thư gửi tín hữu Híp-ri." },
+        { "speaker": "lector", "ref": "Hr 11,8.11-12.17-19", "text": "" },
+        { "speaker": "lector", "text": "Đó là Lời Chúa." },
+        { "speaker": "congregation", "text": "Tạ ơn Chúa." }
+      ]
+    },
+    {
+      "id": "tung_ho",
+      "chapter": "Phụng vụ Lời Chúa",
+      "title": "Tung hô Tin Mừng",
+      "ref": "Hr 1,1-2",
+      "camera": "sanctuary",
+      "posture": "stand",
+      "priestAt": "chair",
+      "lectorAt": "seat",
+      "lines": [
+        { "speaker": "choir", "text": "Ha-lê-lui-a. Ha-lê-lui-a.", "hold": 5 },
+        { "speaker": "choir", "ref": "Hr 1,1-2, câu tung hô", "text": "" },
+        { "speaker": "choir", "text": "Ha-lê-lui-a.", "hold": 3 }
+      ]
+    },
+    {
+      "id": "tin_mung",
+      "chapter": "Phụng vụ Lời Chúa",
+      "title": "Tin Mừng",
+      "ref": "Lc 2,22-40",
+      "camera": "ambo",
+      "posture": "stand",
+      "priestAt": "ambo",
+      "lines": [
+        { "speaker": "priest", "pose": "greet", "text": "Chúa ở cùng anh chị em." },
+        { "speaker": "congregation", "text": "Và ở cùng cha." },
+        { "speaker": "priest", "gesture": "signCross", "text": "Tin Mừng Chúa Giê-su Ki-tô theo thánh Lu-ca." },
+        { "speaker": "congregation", "text": "Lạy Chúa, vinh danh Chúa." },
+        { "speaker": "priest", "pose": "read", "ref": "Lc 2,22-40", "text": "" },
+        { "speaker": "priest", "pose": "read", "text": "Còn Hài Nhi ngày càng lớn lên, thêm vững mạnh, đầy khôn ngoan, và hằng được ân nghĩa cùng Thiên Chúa." },
+        { "speaker": "priest", "pose": "read", "text": "Đó là Lời Chúa." },
+        { "speaker": "congregation", "text": "Lạy Chúa Ki-tô, ngợi khen Chúa." }
+      ]
+    },
+    {
+      "id": "bai_giang",
+      "chapter": "Phụng vụ Lời Chúa",
+      "title": "Bài giảng",
+      "camera": "ambo",
+      "posture": "sit",
+      "priestAt": "ambo",
+      "lines": [
+        { "speaker": "priest", "pose": "preach", "text": "Anh chị em thân mến, ông Áp-ra-ham đã tin vào lời hứa của Thiên Chúa, ngay cả khi mọi sự dường như không thể. Và Thiên Chúa đã trung thành: Người ban cho ông một người con, và một dòng dõi đông như sao trên trời." },
+        { "speaker": "priest", "pose": "preach", "text": "Trong Đền Thờ, cụ già Si-mê-ôn và bà An-na cũng đã kiên nhẫn chờ đợi suốt cả đời mình. Hôm nay, các ngài được ẵm trên tay chính Đấng Thiên Chúa đã hứa." },
+        { "speaker": "priest", "pose": "preach", "text": "Gia đình Na-da-rét không giàu sang, không quyền thế, nhưng đầy đức tin, vâng phục và yêu thương. Ước gì mỗi gia đình chúng ta cũng biết đặt Chúa ở trung tâm, để con cái chúng ta, như Hài Nhi Giê-su, ngày càng lớn lên, thêm vững mạnh và đầy khôn ngoan." }
+      ]
+    },
+    {
+      "id": "tin_kinh",
+      "chapter": "Phụng vụ Lời Chúa",
+      "title": "Kinh Tin Kính và Lời nguyện tín hữu",
+      "camera": "sanctuary",
+      "posture": "stand",
+      "priestAt": "chair",
+      "lectorAt": "ambo",
+      "lines": [
+        { "speaker": "priest", "pose": "join", "text": "Tôi tin kính một Thiên Chúa là Cha toàn năng." },
+        { "speaker": "choir", "text": "(Cộng đoàn cùng tuyên xưng Kinh Tin Kính)", "hold": 7 },
+        { "speaker": "lector", "text": "Cầu cho các gia đình Ki-tô hữu, biết noi gương Thánh Gia Na-da-rét, sống yêu thương, hiệp nhất và tin tưởng vào Thiên Chúa. Chúng ta cùng cầu xin Chúa." },
+        { "speaker": "congregation", "text": "Xin Chúa nhận lời chúng con." }
+      ]
+    },
+    {
+      "id": "tien_le",
+      "chapter": "Phụng vụ Thánh Thể",
+      "title": "Chuẩn bị lễ vật",
+      "camera": "altar",
+      "posture": "sit",
+      "priestAt": "altar",
+      "lectorAt": "seat",
+      "lines": [
+        { "speaker": "choir", "text": "(Ca đoàn hát ca tiến lễ)", "hold": 3 },
+        { "speaker": "none", "pose": "offer", "hold": 4, "text": "(Linh mục dâng bánh)" },
+        { "speaker": "none", "pose": "offer", "hold": 4, "text": "(Linh mục dâng rượu)" },
+        { "speaker": "none", "gesture": "lavabo", "hold": 3, "text": "(Linh mục rửa tay)" },
+        { "speaker": "priest", "pose": "greet", "posture": "stand", "text": "Anh chị em hãy cầu nguyện, để hy lễ của tôi cũng là của anh chị em được đẹp lòng Thiên Chúa là Cha toàn năng." },
+        { "speaker": "congregation", "text": "Xin Chúa nhận lễ vật này do tay cha, để ca tụng và tôn vinh danh Chúa, và cũng để mưu ích cho chúng tôi và toàn thể Hội Thánh thánh thiện của Chúa." },
+        { "speaker": "priest", "pose": "orans", "ref": "Lời nguyện tiến lễ (Sách Lễ)", "text": "" },
+        { "speaker": "congregation", "text": "Amen." }
+      ]
+    },
+    {
+      "id": "kinh_nguyen_thanh_the",
+      "chapter": "Phụng vụ Thánh Thể",
+      "title": "Kinh Nguyện Thánh Thể",
+      "camera": "altar",
+      "posture": "stand",
+      "priestAt": "altar",
+      "lines": [
+        { "speaker": "priest", "pose": "greet", "text": "Chúa ở cùng anh chị em." },
+        { "speaker": "congregation", "text": "Và ở cùng cha." },
+        { "speaker": "priest", "pose": "orans", "text": "Hãy nâng tâm hồn lên." },
+        { "speaker": "congregation", "text": "Chúng tôi đang hướng về Chúa." },
+        { "speaker": "priest", "pose": "orans", "text": "Hãy tạ ơn Chúa là Thiên Chúa chúng ta." },
+        { "speaker": "congregation", "text": "Thật là chính đáng." },
+        { "speaker": "choir", "text": "Thánh! Thánh! Thánh! Chúa là Thiên Chúa các đạo binh…", "hold": 6 },
+        { "speaker": "none", "pose": "handsOver", "posture": "kneel", "hold": 4, "text": "(Linh mục giang tay trên lễ vật)" },
+        { "speaker": "none", "pose": "elevate", "hold": 6, "sfx": "bell", "text": "(Truyền phép: giây phút thinh lặng chiêm niệm)" },
+        { "speaker": "none", "gesture": "genuflect", "hold": 3, "text": "" },
+        { "speaker": "none", "pose": "elevate", "hold": 6, "sfx": "bell", "text": "(Truyền phép: giây phút thinh lặng chiêm niệm)" },
+        { "speaker": "none", "gesture": "genuflect", "hold": 3, "text": "" },
+        { "speaker": "priest", "pose": "elevate", "text": "Chính nhờ Người, với Người, và trong Người, mọi danh dự và vinh quang đều qua về Chúa là Cha toàn năng, hợp nhất với Chúa Thánh Thần, đến muôn thuở muôn đời." },
+        { "speaker": "congregation", "posture": "stand", "text": "Amen." }
+      ]
+    },
+    {
+      "id": "hiep_le",
+      "chapter": "Phụng vụ Thánh Thể",
+      "title": "Nghi thức hiệp lễ",
+      "camera": "altar",
+      "posture": "stand",
+      "priestAt": "altar",
+      "lines": [
+        { "speaker": "priest", "pose": "join", "text": "Vâng lệnh Chúa Cứu Thế, và theo lời Người dạy, chúng ta dám nguyện rằng:" },
+        { "speaker": "congregation", "text": "Lạy Cha chúng con ở trên trời, chúng con nguyện danh Cha cả sáng, nước Cha trị đến, ý Cha thể hiện dưới đất cũng như trên trời. Xin Cha cho chúng con hôm nay lương thực hằng ngày, và tha nợ chúng con, như chúng con cũng tha kẻ có nợ chúng con. Xin chớ để chúng con sa chước cám dỗ, nhưng cứu chúng con cho khỏi sự dữ." },
+        { "speaker": "priest", "pose": "greet", "text": "Bình an của Chúa hằng ở cùng anh chị em." },
+        { "speaker": "congregation", "text": "Và ở cùng cha." },
+        { "speaker": "priest", "pose": "elevate", "posture": "kneel", "text": "Đây Chiên Thiên Chúa, đây Đấng xóa tội trần gian. Phúc cho ai được mời đến dự tiệc Chiên Thiên Chúa." },
+        { "speaker": "congregation", "text": "Lạy Chúa, con chẳng đáng Chúa ngự vào nhà con, nhưng xin Chúa phán một lời, thì linh hồn con sẽ lành mạnh." },
+        { "speaker": "choir", "text": "Thiên Chúa đã xuất hiện trên mặt đất, và sống giữa loài người chúng ta.  (Ca hiệp lễ, Br 3,38)", "hold": 7, "pose": "idle" },
+        { "speaker": "none", "posture": "sit", "pose": "join", "hold": 4, "text": "(Cộng đoàn lên rước lễ, rồi thinh lặng cảm tạ)" },
+        { "speaker": "priest", "pose": "join", "posture": "stand", "text": "Chúng ta hãy cầu nguyện." },
+        { "speaker": "priest", "pose": "orans", "ref": "Lời nguyện hiệp lễ (Sách Lễ)", "text": "" },
+        { "speaker": "congregation", "text": "Amen." }
+      ]
+    },
+    {
+      "id": "ket_le",
+      "chapter": "Nghi thức kết lễ",
+      "title": "Phép lành và giải tán",
+      "camera": "nave",
+      "posture": "stand",
+      "priestAt": "altar",
+      "lines": [
+        { "speaker": "priest", "pose": "greet", "text": "Chúa ở cùng anh chị em." },
+        { "speaker": "congregation", "text": "Và ở cùng cha." },
+        { "speaker": "priest", "gesture": "bless", "text": "Xin Thiên Chúa toàn năng là Cha, và Con, và Thánh Thần, ban phúc lành cho anh chị em." },
+        { "speaker": "congregation", "text": "Amen." },
+        { "speaker": "priest", "pose": "greet", "text": "Lễ xong, chúc anh chị em đi bình an." },
+        { "speaker": "congregation", "text": "Tạ ơn Chúa." }
+      ]
+    },
+    {
+      "id": "ra_ve",
+      "chapter": "Nghi thức kết lễ",
+      "title": "Ca kết lễ",
+      "camera": "procession",
+      "posture": "stand",
+      "priestAt": "entrance",
+      "lines": [
+        { "speaker": "choir", "text": "(Ca đoàn hát ca kết lễ. Mừng Chúa Giáng Sinh!)", "hold": 12 }
+      ]
+    }
+  ]
+}

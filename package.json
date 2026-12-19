@@ -1,0 +1,28 @@
+{
+  "name": "thanh-le-3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "voice": "node --env-file-if-exists=.env scripts/generate-voice.mjs",
+    "voice:manifest": "node scripts/generate-voice.mjs --manifest-only",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:all": "vitest run && playwright test",
+    "deploy": "scripts/deploy.sh",
+    "deploy:rollback": "scripts/deploy.sh --rollback"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

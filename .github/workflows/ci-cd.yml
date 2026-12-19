@@ -1,0 +1,146 @@
+# CI/CD for "Thánh Lễ 3D"
+#
+#   every push and pull request:  1. check  → type check, unit tests, production build
+#                                 2. e2e    → Playwright browser tests (real Chromium, software WebGL)
+#   push to main (after 1 and 2): 3. deploy → your VPS over SSH (rsync, atomic switch, health check, rollback)
+#
+# One-time setup: see DEPLOY.md (server user + nginx, then GitHub secrets SSH_HOST, SSH_USER, SSH_PRIVATE_KEY,
+# SSH_KNOWN_HOSTS, optional SSH_PORT; variables SITE_URL, DEPLOY_PATH).
+# Optional: AZURE_SPEECH_KEY + AZURE_SPEECH_REGION (or GOOGLE_TTS_API_KEY + variable TTS_PROVIDER=google)
+# publish neural TTS audio; without them the site uses the browser's voice.
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Pull requests: a newer push cancels the older run (saves time). Branch main: runs queue one after another, so a
+# deploy is never cancelled half-way.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  check:
+    name: Type check · unit tests · build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Unit tests
+        run: npm test
+      - name: Type check and production build
+        run: npm run build
+
+  e2e:
+    name: Browser tests (Playwright)
+    runs-on: ubuntu-latest
+    needs: check
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser tests
+        run: npx playwright test
+      - name: Upload report (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  deploy:
+    name: Deploy to VPS (SSH)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Settings → Environments → "production": put the secrets there, and optionally require an approval.
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false # never interrupt a deploy half-way
+    env:
+      AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+      AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+      GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+      TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'azure' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+
+      # Neural voice (optional). The cache keeps earlier audio, so only lines whose text changed are re-synthesized
+      # (and paid for). Human recordings committed in public/audio always take priority.
+      - name: Restore generated voice
+        if: env.AZURE_SPEECH_KEY != '' || env.GOOGLE_TTS_API_KEY != ''
+        uses: actions/cache@v4
+        with:
+          path: public/audio
+          key: voice-${{ hashFiles('src/content/*.json', 'scripts/generate-voice.mjs') }}
+          restore-keys: voice-
+      - name: Generate voice
+        if: env.AZURE_SPEECH_KEY != '' || env.GOOGLE_TTS_API_KEY != ''
+        run: npm run voice
+
+      - name: Build
+        run: npm run build -- --base=${{ vars.BASE_PATH || '/' }}
+
+      - name: Set up SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Pinned host key (from `ssh-keyscan`): the runner refuses to talk to any other server.
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Deploy (atomic release, health check, auto-rollback)
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/var/www/thanh-le' }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          RELEASE_ID: ${{ github.sha }}
+        run: SSH_KEY="$HOME/.ssh/deploy_key" scripts/deploy.sh
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

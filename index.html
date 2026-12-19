@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9C%9D%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <title>Thánh Lễ 3D · Lễ Thánh Gia Thất 27/12/2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Noto+Serif:ital,wght@0,500;1,400&subset=vietnamese&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app"></div>
+
+  <header id="hud">
+    <div id="mass-date"></div>
+    <h1 id="mass-title"></h1>
+    <div id="mass-rank"></div>
+    <div id="cue-title"></div>
+  </header>
+
+  <button id="btn-menu" aria-label="Các phần Thánh Lễ">☰</button>
+  <nav id="panel"><div id="chapters"></div></nav>
+
+  <div id="caption" class="caption none" aria-live="polite"></div>
+
+  <div id="controls">
+    <button id="btn-prev" title="Phần trước">⏮</button>
+    <button id="btn-play" title="Tạm dừng / Tiếp tục (phím cách)">❚❚</button>
+    <button id="btn-next" title="Phần sau">⏭</button>
+    <button id="btn-auto" title="Góc máy tự động">🎥 Tự động</button>
+    <button id="btn-mute" title="Tắt / bật tiếng (phím M)" aria-pressed="false">🔊</button>
+    <input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Âm lượng" />
+    <button id="btn-voice" title="Cài đặt giọng đọc" aria-expanded="false">⚙ Giọng</button>
+  </div>
+
+  <div id="nav-pad" aria-label="Điều khiển máy quay">
+    <button data-move="0,1,0" title="Lên (E)">▲</button>
+    <button data-move="0,0,1" title="Phóng to / tiến tới (W, cuộn chuột)">＋</button>
+    <button data-move="-1,0,0" title="Sang trái (A)">◀</button>
+    <button data-move="1,0,0" title="Sang phải (D)">▶</button>
+    <button data-move="0,-1,0" title="Xuống (Q)">▼</button>
+    <button data-move="0,0,-1" title="Thu nhỏ / lùi lại (S, cuộn chuột)">－</button>
+  </div>
+
+  <div id="voice-panel" hidden>
+    <h4>Giọng đọc</h4>
+    <label>Tốc độ đọc <output id="rate-out">1.0×</output>
+      <input id="rate" type="range" min="0.7" max="1.3" step="0.05" value="1" /></label>
+    <label class="pick">Giọng linh mục <select id="voice-priest"></select></label>
+    <label class="pick">Giọng người đọc &amp; cộng đoàn <select id="voice-reader"></select></label>
+    <label class="check"><input id="speak-people" type="checkbox" checked /> Đọc lời cộng đoàn
+      <small>(tắt để tự thưa: lời đáp chỉ hiện trên màn hình)</small></label>
+    <p class="keys">Phím tắt: <kbd>Space</kbd> tạm dừng · <kbd>←</kbd><kbd>→</kbd> phần trước / sau · <kbd>M</kbd> tắt tiếng</p>
+    <p class="keys">Máy quay: kéo chuột để nhìn quanh · <kbd>Shift</kbd>+kéo hoặc chuột phải để dời ngang/dọc ·
+      cuộn / chụm 2 ngón để phóng to-thu nhỏ · <kbd>W</kbd><kbd>S</kbd> tiến/lùi · <kbd>A</kbd><kbd>D</kbd> trái/phải · <kbd>E</kbd><kbd>Q</kbd> lên/xuống</p>
+  </div>
+
+  <div id="start">
+    <div class="card">
+      <div class="star">✦</div>
+      <p id="start-date"></p>
+      <h2 id="start-title"></h2>
+      <p class="lead">Thánh Lễ 3D có giọng đọc tiếng Việt. Hãy bật loa hoặc đeo tai nghe để nghe tiếng nói phát ra từ vị trí của linh mục và người đọc sách trong nhà thờ.</p>
+      <p id="voice-info">Đang kiểm tra giọng đọc…</p>
+      <button id="start-btn">Bắt đầu Thánh Lễ</button>
+      <p class="disclaimer">Đây là mô phỏng nhằm mục đích giáo dục và chiêm niệm, không thay thế việc tham dự Thánh Lễ.</p>
+      <p id="credit"></p>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

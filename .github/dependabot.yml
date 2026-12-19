@@ -1,0 +1,16 @@
+# Weekly update pull requests for npm packages and GitHub Actions; each one runs the CI above before merging.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      three:
+        patterns: ["three", "@types/three"]
+      tooling:
+        patterns: ["vite", "vitest", "typescript", "@playwright/test"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
