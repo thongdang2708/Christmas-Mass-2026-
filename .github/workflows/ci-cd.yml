@@ -35,8 +35,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -52,14 +52,14 @@ jobs:
     needs: check
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -69,7 +69,7 @@ jobs:
         run: npx playwright test
       - name: Upload report (on failure)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |
@@ -96,30 +96,51 @@ jobs:
       GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
       TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'azure' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Until the server secrets exist (SETUP-GUIDE.md, part C), skip the deploy with a notice instead of failing.
+      - name: Check deploy settings
+        id: cfg
+        env:
+          HAS_HOST: ${{ secrets.SSH_HOST != '' }}
+          HAS_KEY: ${{ secrets.SSH_PRIVATE_KEY != '' }}
+          HAS_KNOWN: ${{ secrets.SSH_KNOWN_HOSTS != '' }}
+          HAS_USER: ${{ secrets.SSH_USER != '' }}
+        run: |
+          if [ "$HAS_HOST$HAS_KEY$HAS_KNOWN$HAS_USER" = "truetruetruetrue" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Deploy skipped::The VPS is not configured yet. Add SSH_HOST, SSH_USER, SSH_PRIVATE_KEY and SSH_KNOWN_HOSTS to the 'production' environment (see SETUP-GUIDE.md, part C)."
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.cfg.outputs.ready == 'true'
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
+        if: steps.cfg.outputs.ready == 'true'
 
       # Neural voice (optional). The cache keeps earlier audio, so only lines whose text changed are re-synthesized
       # (and paid for). Human recordings committed in public/audio always take priority.
       - name: Restore generated voice
-        if: env.AZURE_SPEECH_KEY != '' || env.GOOGLE_TTS_API_KEY != ''
-        uses: actions/cache@v4
+        if: steps.cfg.outputs.ready == 'true' && (env.AZURE_SPEECH_KEY != '' || env.GOOGLE_TTS_API_KEY != '')
+        uses: actions/cache@v6
         with:
           path: public/audio
           key: voice-${{ hashFiles('src/content/*.json', 'scripts/generate-voice.mjs') }}
           restore-keys: voice-
       - name: Generate voice
-        if: env.AZURE_SPEECH_KEY != '' || env.GOOGLE_TTS_API_KEY != ''
+        if: steps.cfg.outputs.ready == 'true' && (env.AZURE_SPEECH_KEY != '' || env.GOOGLE_TTS_API_KEY != '')
         run: npm run voice
 
       - name: Build
+        if: steps.cfg.outputs.ready == 'true'
         run: npm run build -- --base=${{ vars.BASE_PATH || '/' }}
 
       - name: Set up SSH
+        if: steps.cfg.outputs.ready == 'true'
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
@@ -132,6 +153,7 @@ jobs:
           chmod 644 ~/.ssh/known_hosts
 
       - name: Deploy (atomic release, health check, auto-rollback)
+        if: steps.cfg.outputs.ready == 'true'
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}

@@ -51,7 +51,7 @@ The texts are in `src/content/mass-2026-12-27.json`, based on
 The full readings (St 15; Hr 11; Lc 2,22-40), the psalm verses and the three presidential prayers are **placeholders** (`"text": ""` + `ref`), because the translation is © Tổng Giáo phận Tp.HCM / Nhóm Phiên dịch KPV. Once you have permission, paste each text into its `text` field and run `npm run voice` again. Until then, the reader announces each passage aloud (e.g. "Bài Tin Mừng theo thánh Lu-ca, chương 2, câu 22 đến 40.") and the caption links to the text on i-Catholic. Choir parts are sung by the choir voice over a soft synthesized organ; stage directions in parentheses are shown but not read.
 
 ## Deploy (CI/CD)
-GitHub Actions runs the type check, unit tests, build and browser tests on every push and pull request, and deploys `main` to your VPS over SSH. Step-by-step setup: **[SETUP-GUIDE.md](SETUP-GUIDE.md)** · how it works: [DEPLOY.md](DEPLOY.md).
+GitHub Actions runs the type check, unit tests, build and browser tests on every push and pull request, and deploys `main` to your VPS over SSH. Copy-paste setup: **[VPS-DEPLOY-STEPS.md](VPS-DEPLOY-STEPS.md)** · detailed guide: [SETUP-GUIDE.md](SETUP-GUIDE.md) · how it works: [DEPLOY.md](DEPLOY.md).
 
 ## Structure
 See **[ARCHITECTURE.md](ARCHITECTURE.md)** for diagrams of the components, startup, frame loop, Mass timeline and voice flow.
