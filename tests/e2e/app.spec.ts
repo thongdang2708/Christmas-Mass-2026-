@@ -102,6 +102,9 @@ test.describe('Voice', () => {
     await page.goto('/?cue=1');
     await expect(caption(page)).toContainText('Nhân danh Cha và Con và Thánh Thần.');
     await expect(caption(page).locator('.mode')).toHaveText('🔊 Giọng 3D');
+    // The caption appears as soon as the line starts; the recording may still be loading (slow CI machines).
+    await expect.poll(() => debug(page, "m.priest.head.children.find(c => c.type === 'Audio' && c.panner).isPlaying"),
+      { timeout: 10_000 }).toBe(true);
 
     const audio = await debug(page, `(() => {
       const a = m.priest.head.children.find(c => c.type === 'Audio' && c.panner);
