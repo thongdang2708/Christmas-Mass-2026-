@@ -73,4 +73,3 @@ npm run test:all
 ```
 - **Unit:** checks that the content follows the order of Mass and that the priest never walks through the altar and is at his place before he speaks. Also covers bells at the Gloria and elevations, pause and jump, motion that keeps the same speed at any frame rate, independent arms, and TTS requests to Azure and Google (mocked: no key needed), including SSML escaping, long-text chunking, regenerating only changed lines, and human recordings taking priority.
 - **End-to-end:** the start screen, WebGL rendering, Catholic furnishings, the browser Vietnamese voice (pitch, sentence splitting, lip movement), captions-only mode, a **recorded voice played as 3D positional audio from the priest's head**, stale recordings being ignored, the controls (chapters, next/previous, pause with the space bar, auto camera), the phone layout, and a full Mass played at 40× speed.
-# Christmas-Mass-2026-
