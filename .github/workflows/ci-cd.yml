@@ -59,7 +59,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -107,7 +107,7 @@ jobs:
       # (and paid for). Human recordings committed in public/audio always take priority.
       - name: Restore generated voice
         if: env.AZURE_SPEECH_KEY != '' || env.GOOGLE_TTS_API_KEY != ''
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: public/audio
           key: voice-${{ hashFiles('src/content/*.json', 'scripts/generate-voice.mjs') }}
