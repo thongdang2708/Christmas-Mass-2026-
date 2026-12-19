@@ -1,5 +1,7 @@
 # CI/CD: GitHub Actions → your VPS over SSH
 
+> First time? Follow the checklist in **[SETUP-GUIDE.md](SETUP-GUIDE.md)**. This page explains how it works.
+
 ```
 push / pull request ──► check (type check · unit tests · build) ──► e2e (Playwright, Chromium)
                                                                           │
