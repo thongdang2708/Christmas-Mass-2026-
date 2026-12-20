@@ -16,7 +16,7 @@ const MODE_LABEL: Record<VoiceMode | 'placeholder' | 'silent' | 'video', string>
   browser: '🗣 Giọng trình duyệt',
   captions: '💬 Phụ đề',
   placeholder: '📖 Bài đọc',
-  video: '🎬 Video',
+  video: '🎵 Bản thu âm',
   silent: '',
 };
 

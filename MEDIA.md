@@ -1,8 +1,8 @@
 # Videos of the sung parts
 
 Real recordings (mp4) can replace the built-in voice and organ for the sung parts of the Mass.
-They play in a window over the church (⤢ enlarges it), follow pause / volume / mute, and when one ends the
-Mass goes on. **A missing or broken video never stops the Mass**: the built-in voice sings that part instead.
+Only their **sound** is played (nothing is shown: the 3D church stays in view). They follow pause / volume / mute,
+and when one ends the Mass goes on. **A missing or broken video never stops the Mass**: the built-in voice sings that part instead.
 
 ## 1. Put the files here (the names must match)
 
@@ -69,9 +69,9 @@ Check: `curl -I http://YOUR_SITE/media/2026-12-27/ca-nhap-le.mp4` → `200` and 
 
 | File | Role |
 |---|---|
-| `src/media/VideoPlayer.ts` | Plays a file in the window; reports "played" or "could not play" |
+| `src/media/VideoPlayer.ts` | Plays the sound of a file; reports "played" or "could not play" |
 | `src/timeline/MassRunner.ts` | At a part with `"video"`: plays it instead of the sung lines, or falls back to the voice |
-| `index.html` (`#video-box`), `src/style.css` | The window and its ⤢ button |
+| `index.html` (`#mass-recording`) | The hidden `<audio>` element that plays it |
 | `scripts/upload-media.sh` | `npm run media:upload` |
 | `scripts/deploy.sh` | Excludes `media/` from releases |
 

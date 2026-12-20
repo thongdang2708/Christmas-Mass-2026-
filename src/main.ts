@@ -94,8 +94,8 @@ const ui = new Overlay(mass, {
 });
 director.onAutoChange = on => ui.setAuto(on);
 ui.setAuto(true);
-// Real recordings ("video" in the Mass script) play in a window over the church, at the voice volume.
-const video = new VideoPlayer(document.querySelector<HTMLVideoElement>('#mass-video')!, document.querySelector<HTMLElement>('#video-box')!, speed);
+// Real recordings ("video" in the Mass script): only their sound is played, at the voice volume.
+const video = new VideoPlayer(document.querySelector<HTMLAudioElement>('#mass-recording')!, speed);
 video.setVolume(voice.settings.volume, voice.settings.muted);
 runner = new MassRunner(mass, church, priest, lector, voice, director, ui, video);
 // Set the scene for the first cue, then hold until "Bắt đầu" (audio can only start after a click).

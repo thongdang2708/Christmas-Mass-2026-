@@ -193,26 +193,26 @@ test.describe('Controls', () => {
 test.describe('Videos of the sung parts', () => {
   const testVideo = readFileSync(new URL('../fixtures/test-video.webm', import.meta.url));
 
-  test('"Ca nhập lễ" plays its video in a window, then the Mass goes on', async ({ page }) => {
+  test('"Ca nhập lễ" plays the sound of its video (nothing shown), then the Mass goes on', async ({ page }) => {
     await fakeSpeech(page, { vietnamese: true, ms: 200 });
     const errors = watchErrors(page);
     await page.route('**/media/2026-12-27/*.mp4', r => r.fulfill({ body: testVideo, contentType: 'video/webm' }));
     await page.goto('/?speed=1'); // the test clip lasts 8 s
     await page.click('#start-btn');
-    const box = page.locator('#video-box');
-    await expect(box).toBeVisible();
-    await expect(caption(page)).toContainText('🎬 Video');
-    expect(await page.locator('#mass-video').evaluate((v: HTMLVideoElement) => v.currentSrc)).toContain('media/2026-12-27/ca-nhap-le.mp4');
-    // pause / resume control the video too
+    const rec = page.locator('#mass-recording');
+    await expect(caption(page)).toContainText('🎵 Bản thu âm');
+    await expect.poll(() => rec.evaluate((a: HTMLAudioElement) => a.currentSrc)).toContain('media/2026-12-27/ca-nhap-le.mp4');
+    await expect.poll(() => rec.evaluate((a: HTMLAudioElement) => !a.paused && a.currentTime > 0)).toBe(true); // the sound plays
+    // nothing is shown: no video on the page, the recording element is invisible
+    expect(await page.locator('video').count()).toBe(0);
+    await expect(rec).toBeHidden();
+    // pause / resume control the recording too
     await page.click('#btn-play');
-    await expect.poll(() => page.locator('#mass-video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await expect.poll(() => rec.evaluate((a: HTMLAudioElement) => a.paused)).toBe(true);
     await page.click('#btn-play');
-    await expect.poll(() => page.locator('#mass-video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
-    // ⤢ enlarges it
-    await page.click('#video-box .video-size');
-    await expect(box).toHaveClass(/large/);
-    // when it ends, the window closes and the next part begins
-    await expect(box).toBeHidden({ timeout: 20_000 });
+    await expect.poll(() => rec.evaluate((a: HTMLAudioElement) => a.paused)).toBe(false);
+    // when it ends, the next part begins
+    await expect.poll(() => rec.evaluate((a: HTMLAudioElement) => a.getAttribute('src')), { timeout: 20_000 }).toBeNull();
     await expect(page.locator('#cue-title')).toContainText('Dấu Thánh Giá', { timeout: 90_000 }); // the priest still walks up the aisle at normal speed
     errors.check();
   });
@@ -224,7 +224,8 @@ test.describe('Videos of the sung parts', () => {
     await page.goto('/?speed=4');
     await page.click('#start-btn');
     await expect(caption(page)).toContainText('Giọng trình duyệt');
-    await expect(page.locator('#video-box')).toBeHidden();
+    await expect.poll(() => page.locator('#mass-recording').evaluate((a: HTMLAudioElement) => a.getAttribute('src'))).toBeNull(); // the missing file was given up
+    await expect(caption(page)).toContainText('Giọng trình duyệt');
     await expect(page.locator('#cue-title')).toContainText('Dấu Thánh Giá', { timeout: 30_000 });
     errors.check();
   });
