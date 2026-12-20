@@ -68,6 +68,7 @@ export class MassRunner {
     this.music = null;
     this.clip?.stop();
     this.clip = null;
+    this.video?.stop(); // and anything still playing, whatever started it
     if (this.paused) this.setPaused(false);
     const cues = this.mass.cues;
     this.index = Math.max(0, Math.min(index, cues.length - 1));
@@ -136,9 +137,11 @@ export class MassRunner {
         let played = false;
         if (video && j === video.from) {
           this.ui.caption(line, 'video');
-          this.clip = this.video!.play(video.src);
-          played = await this.clip.done;
-          this.clip = null;
+          const clip = this.video!.play(video.src);
+          this.clip = clip;
+          played = await clip.done;
+          // Only forget OUR clip: after a jump, a newer run may already be playing another one.
+          if (this.clip === clip) this.clip = null;
           if (!alive()) return;
           if (played) j = video.to; // the recording covered these lines
           // not played (file missing or unplayable): carry on with the built-in voice below
@@ -186,6 +189,7 @@ export class MassRunner {
     this.speech = null;
     this.clip?.stop();
     this.clip = null;
+    this.video?.stop();
     this.music?.stop();
     this.music = null;
     this.ended = true;

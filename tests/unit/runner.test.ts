@@ -43,11 +43,15 @@ function setup(video?: 'plays' | 'missing') {
   const videos: { src: string; stop: ReturnType<typeof vi.fn> }[] = [];
   const player = {
     play: vi.fn((src: string) => {
-      const clip = { src, stop: vi.fn() };
+      // Like the real player: stop() ends the clip at once, and `done` then resolves to false.
+      let stopped!: (ok: boolean) => void;
+      const ended = new Promise<boolean>(r => (stopped = r));
+      const clip = { src, stop: vi.fn(() => stopped(false)) };
       videos.push(clip);
-      return { done: video === 'plays' ? runner.wait(30).then(() => true) : Promise.resolve(false), stop: clip.stop };
+      const done = video === 'plays' ? Promise.race([runner.wait(30).then(() => true), ended]) : Promise.resolve(false);
+      return { done, stop: clip.stop };
     }),
-    pause: vi.fn(), resume: vi.fn(),
+    pause: vi.fn(), resume: vi.fn(), stop: vi.fn(),
   };
   const runner: MassRunner = new MassRunner(mass, church as any, priest, lector, voice as any, camera as any, ui, video ? player : undefined);
   const step = async (seconds: number) => {
@@ -249,5 +253,18 @@ describe('Videos of the sung parts ("video" in the Mass script)', () => {
     expect(s.player.resume).toHaveBeenCalled();
     s.runner.start(3);                                                                   // jump to another part
     expect(s.videos[0].stop).toHaveBeenCalled();
+  });
+
+  it('a recording stops when moving to another part, even after the Mass was restarted (Bắt đầu)', async () => {
+    // As in the app: the first part is prepared behind the start screen, then "Bắt đầu" restarts it.
+    const s = setup('plays');
+    s.runner.start(0);
+    s.runner.start(0);                       // "Bắt đầu Thánh Lễ"
+    await s.step(2);                         // the old run finishes after the new one has started
+    const playing = s.videos.at(-1)!;
+    expect(playing.stop).not.toHaveBeenCalled();
+    s.runner.start(4);                       // the user clicks "Bài đọc 1"
+    expect(playing.stop).toHaveBeenCalled();
+    expect(s.player.stop).toHaveBeenCalled();
   });
 });

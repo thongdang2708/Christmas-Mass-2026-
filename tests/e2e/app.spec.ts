@@ -217,6 +217,27 @@ test.describe('Videos of the sung parts', () => {
     errors.check();
   });
 
+  for (const [how, go, expected] of [
+    ['clicking a part without a recording', (p: import('@playwright/test').Page) => p.locator('#chapters button', { hasText: 'Bài đọc 1' }).first().click(), null],
+    ['clicking another part with a recording', (p: import('@playwright/test').Page) => p.locator('#chapters button', { hasText: 'Đáp ca' }).first().click(), 'dap-ca.mp4'],
+    ['the next button', (p: import('@playwright/test').Page) => p.click('#btn-next'), null],
+    ['the → key', (p: import('@playwright/test').Page) => p.keyboard.press('ArrowRight'), null],
+  ] as const) {
+    test(`a recording stops when moving to another part: ${how}`, async ({ page }) => {
+      await fakeSpeech(page, { vietnamese: true, ms: 200 });
+      await page.route('**/media/2026-12-27/*.mp4', r => r.fulfill({ body: testVideo, contentType: 'video/webm' }));
+      await page.goto('/');
+      await page.click('#start-btn');
+      const rec = page.locator('#mass-recording');
+      await expect.poll(() => rec.evaluate((a: HTMLAudioElement) => a.currentTime), { timeout: 15_000 }).toBeGreaterThan(0.5); // Ca nhập lễ is playing
+      await go(page);
+      // the entrance hymn is no longer playing
+      await expect.poll(() => rec.evaluate((a: HTMLAudioElement) => a.getAttribute('src') ?? '')).not.toContain('ca-nhap-le.mp4');
+      if (expected) await expect.poll(() => rec.evaluate((a: HTMLAudioElement) => a.getAttribute('src') ?? '')).toContain(expected);
+      else expect(await rec.evaluate((a: HTMLAudioElement) => a.paused)).toBe(true);
+    });
+  }
+
   test('a missing video file never stops the Mass: the built-in voice sings instead', async ({ page }) => {
     await fakeSpeech(page, { vietnamese: true, ms: 200 });
     const errors = watchErrors(page);
