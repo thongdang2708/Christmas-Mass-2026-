@@ -58,6 +58,19 @@ describe('MassRunner: a full Mass', () => {
 
   it('reaches the end', () => { expect(s.finished).toBe(true); });
 
+  it('ends after the closing hymn: nothing more plays, and play starts it again from the beginning', async () => {
+    expect(s.runner.ended).toBe(true);
+    expect(s.captions.at(-1)!.line).toBe(mass.cues.at(-1)!.lines.at(-1)); // "Ca kết lễ" was the last thing shown
+    for (const o of s.organs) expect(o.stop).toHaveBeenCalled();           // the music stopped
+    const shown = s.captions.length;
+    await s.step(30);
+    expect(s.captions.length).toBe(shown);                                 // the Mass does not continue or loop
+    s.runner.togglePause();                                                // ▶ / Space after the end
+    expect(s.runner.ended).toBe(false);
+    await s.step(1);
+    expect(s.captions.at(-1)!.cue).toBe(0);                                // restarted at "Ca nhập lễ"
+  });
+
   it('shows every line exactly once, in order', () => {
     const expected = mass.cues.flatMap((c, i) => c.lines.map(l => ({ cue: i, line: l })));
     expect(s.captions.map(c => [c.cue, c.line])).toEqual(expected.map(e => [e.cue, e.line]));

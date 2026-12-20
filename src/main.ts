@@ -82,7 +82,7 @@ const ui = new Overlay(mass, {
     runner.start(0);
   },
   onJump: i => runner.start(i),
-  onTogglePause: () => { runner.setPaused(!runner.paused); return runner.paused; },
+  onTogglePause: () => runner.togglePause(),
   onAuto: () => director.setAuto(!director.auto),
   onVoice: (patch, apply) => voice.updateSettings(patch, apply),
 });
@@ -166,7 +166,7 @@ addEventListener('resize', () => {
 addEventListener('keydown', e => {
   const el = e.target as HTMLElement;
   if (!started || e.repeat || e.metaKey || e.ctrlKey || el.matches('input, select, textarea')) return;
-  if (e.code === 'Space') { e.preventDefault(); runner.setPaused(!runner.paused); }
+  if (e.code === 'Space') { e.preventDefault(); runner.togglePause(); }
   else if (e.code === 'ArrowRight') { e.preventDefault(); runner.start(runner.index + 1); }
   else if (e.code === 'ArrowLeft') { e.preventDefault(); runner.start(runner.index - 1); }
   else if (e.code === 'KeyM') ui.toggleMute();

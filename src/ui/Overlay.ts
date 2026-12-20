@@ -61,6 +61,12 @@ export class Overlay implements RunnerUI {
     });
 
     $('#start-btn').onclick = () => { $('#start').classList.add('hidden'); h.onStart(); };
+    // End-of-Mass notice
+    $('#end-date').textContent = mass.date;
+    $('#end-celebration').textContent = mass.celebration;
+    $('#end-restart').onclick = () => h.onJump(0);
+    $('#end-close').onclick = () => this.hideEndNotice();
+    addEventListener('keydown', e => { if (e.key === 'Escape') this.hideEndNotice(); });
     $<HTMLButtonElement>('#btn-prev').onclick = () => h.onJump(this.current - 1);
     $<HTMLButtonElement>('#btn-next').onclick = () => h.onJump(this.current + 1);
     $<HTMLButtonElement>('#btn-play').onclick = () => this.setPaused(h.onTogglePause());
@@ -139,6 +145,7 @@ export class Overlay implements RunnerUI {
   setAuto(on: boolean) { $('#btn-auto').classList.toggle('on', on); }
 
   setCue(index: number, cue: Cue) {
+    this.hideEndNotice(); // a new start or a jump: the Mass is running again
     this.current = index;
     this.chapters.forEach((b, i) => b.classList.toggle('active', i === index));
     const box = $('#caption');
@@ -161,9 +168,19 @@ export class Overlay implements RunnerUI {
     box.innerHTML = `${who ? `<span class="who">${who}</span>` : ''}<span class="text">${body}</span>${MODE_LABEL[mode] ? `<span class="mode">${MODE_LABEL[mode]}</span>` : ''}`;
   }
 
+  /** The closing hymn is over: the Mass has ended. */
   finished() {
     const box = $('#caption');
     box.className = 'caption none';
-    box.innerHTML = '<span class="text">Mừng Chúa Giáng Sinh! Chúc anh chị em và gia đình bình an. ✨</span>';
+    box.innerHTML = '<span class="text">Thánh Lễ đã kết thúc. Mừng Chúa Giáng Sinh! Chúc anh chị em và gia đình bình an. ✨</span>';
+    this.setPaused(true); // ▶ now means "watch again from the beginning"
+    $('#btn-play').title = 'Xem lại từ đầu';
+    const notice = $('#end-notice');
+    notice.hidden = false;
+  }
+
+  private hideEndNotice() {
+    $('#end-notice').hidden = true;
+    $('#btn-play').title = 'Tạm dừng / Tiếp tục (phím cách)';
   }
 }

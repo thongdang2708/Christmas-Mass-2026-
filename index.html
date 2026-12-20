@@ -55,6 +55,21 @@
       cuộn / chụm 2 ngón để phóng to-thu nhỏ · <kbd>W</kbd><kbd>S</kbd> tiến/lùi · <kbd>A</kbd><kbd>D</kbd> trái/phải · <kbd>E</kbd><kbd>Q</kbd> lên/xuống</p>
   </div>
 
+  <!-- Shown when the closing hymn is over. -->
+  <div id="end-notice" hidden role="dialog" aria-modal="false" aria-labelledby="end-title">
+    <div class="card">
+      <div class="star">✦</div>
+      <p id="end-date"></p>
+      <h2 id="end-title">Thánh Lễ đã kết thúc</h2>
+      <p id="end-celebration"></p>
+      <p class="lead">Chúc anh chị em và gia đình bình an.<br />Mừng Chúa Giáng Sinh!</p>
+      <div class="actions">
+        <button id="end-restart">↺ Xem lại từ đầu</button>
+        <button id="end-close" class="secondary">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <div id="start">
     <div class="card">
       <div class="star">✦</div>

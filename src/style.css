@@ -86,4 +86,20 @@ kbd { font: 11px/1 'Be Vietnam Pro', sans-serif; border: 1px solid #ffffff44; bo
   font-weight: 600; font-size: 16px; box-shadow: 0 6px 30px #e3c06b55; }
 #start-btn:hover { filter: brightness(1.08); }
 .disclaimer, #credit { font-size: 12px; opacity: .6; line-height: 1.5; }
-@media (prefers-reduced-motion: reduce) { #start, #panel { transition: none; } }
+/* End-of-Mass notice: over the church (still visible behind), above the controls. */
+#end-notice { position: fixed; inset: 0; display: grid; place-items: center; z-index: 9;
+  background: radial-gradient(ellipse at center, #1c1420cc, #07050ae6); animation: end-in .8s ease-out; }
+#end-notice[hidden] { display: none; }
+#end-notice .card { max-width: 480px; margin: 16px; padding: 28px 32px; text-align: center; border-radius: 18px;
+  background: rgba(14, 10, 12, 0.85); border: 1px solid #d4af3755; box-shadow: 0 10px 60px #0008; }
+#end-notice .star { font-size: 40px; color: var(--gold); text-shadow: 0 0 24px #ffd35a; }
+#end-notice h2 { font-family: 'Noto Serif', serif; font-weight: 500; font-size: clamp(22px, 3.4vw, 30px); margin: 6px 0 6px; color: var(--gold); }
+#end-notice #end-date, #end-notice #end-celebration { margin: 2px 0; opacity: .8; }
+#end-notice .lead { margin: 14px 0 18px; line-height: 1.6; }
+#end-notice .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+#end-notice button { padding: 10px 22px; border-radius: 999px; border: 0; background: var(--gold); color: #1a1208; font: inherit; font-weight: 600; cursor: pointer; }
+#end-notice button.secondary { background: #ffffff14; color: var(--ink); border: 1px solid #ffffff2a; font-weight: 500; }
+#end-notice button:hover { filter: brightness(1.08); }
+@keyframes end-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) { #start, #panel, #end-notice { transition: none; animation: none; } }

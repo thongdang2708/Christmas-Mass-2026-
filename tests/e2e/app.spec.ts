@@ -189,6 +189,43 @@ test.describe('Controls', () => {
   });
 });
 
+test.describe('End of the Mass', () => {
+  test('after "Ca kết lễ" the Mass stops and a notice says it has ended; it can be watched again', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true, ms: 200 });
+    const errors = watchErrors(page);
+    await page.goto('/?cue=15&speed=6'); // "Ca kết lễ"
+    await expect(page.locator('#cue-title')).toContainText('Ca kết lễ');
+    await expect(page.locator('#end-notice')).toBeHidden();
+    const notice = page.locator('#end-notice');
+    await expect(notice).toBeVisible({ timeout: 60_000 });
+    await expect(notice).toContainText('Thánh Lễ đã kết thúc');
+    await expect(notice).toContainText('Lễ Thánh Gia Thất');
+    await expect(caption(page)).toContainText('Thánh Lễ đã kết thúc');
+    await expect(page.locator('#btn-play')).toHaveText('▶');
+    expect(await debug(page, 'm.runner.ended')).toBe(true);
+    expect(await debug(page, 'm.voice.musicPlaying')).toBe(false); // the organ has stopped
+    // "Đóng" closes the notice; the Mass stays ended
+    await page.click('#end-close');
+    await expect(notice).toBeHidden();
+    expect(await debug(page, 'm.runner.ended')).toBe(true);
+    // ▶ starts it again from the beginning
+    await page.click('#btn-play');
+    await expect(page.locator('#cue-title')).toContainText('Ca nhập lễ');
+    await expect(page.locator('#btn-play')).toHaveText('❚❚');
+    errors.check();
+  });
+
+  test('"Xem lại từ đầu" restarts the Mass from the entrance', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true, ms: 200 });
+    await page.goto('/?cue=15&speed=6');
+    await expect(page.locator('#end-notice')).toBeVisible({ timeout: 60_000 });
+    await page.click('#end-restart');
+    await expect(page.locator('#end-notice')).toBeHidden();
+    await expect(page.locator('#cue-title')).toContainText('Ca nhập lễ');
+    expect(await debug(page, 'm.runner.ended')).toBe(false);
+  });
+});
+
 test.describe('Whole Mass', () => {
   test('plays from the entrance to the final hymn without errors (×80 speed)', async ({ page }) => {
     test.setTimeout(420_000);
@@ -204,6 +241,7 @@ test.describe('Whole Mass', () => {
       await page.waitForTimeout(200);
     }
     await expect(caption(page)).toContainText('Mừng Chúa Giáng Sinh! Chúc anh chị em');
+    await expect(page.locator('#end-notice')).toContainText('Thánh Lễ đã kết thúc');
     for (const part of ['Ca nhập lễ', 'Kinh Vinh Danh', 'Bài đọc 1', 'Tin Mừng', 'Bài giảng', 'Kinh Nguyện Thánh Thể', 'Phép lành và giải tán', 'Ca kết lễ']) {
       expect(seen, part).toContain(part);
     }

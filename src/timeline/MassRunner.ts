@@ -21,6 +21,8 @@ export interface RunnerUI {
 export class MassRunner {
   index = 0;
   paused = false;
+  /** True once the closing hymn is over: the Mass has ended and nothing plays until it is started again. */
+  ended = false;
   private gen = 0;
   private time = 0;
   private timers: { at: number; resolve: () => void }[] = [];
@@ -54,6 +56,7 @@ export class MassRunner {
   /** Jump to (or start from) a cue. Characters are placed where they would be at that moment. */
   start(index: number) {
     const gen = ++this.gen;
+    this.ended = false;
     this.timers = [];
     this.speech?.cancel();
     this.speech = null;
@@ -70,6 +73,13 @@ export class MassRunner {
     this.lector.place(stationPos(this.lectorAt), STATION_FACING[this.lectorAt]);
     this.lector.setPose('join');
     void this.run(this.index, gen);
+  }
+
+  /** Play/pause button and Space: after the end of the Mass they start it again from the beginning. */
+  togglePause() {
+    if (this.ended) this.start(0);
+    else this.setPaused(!this.paused);
+    return this.paused;
   }
 
   setPaused(p: boolean) {
@@ -147,6 +157,12 @@ export class MassRunner {
       await this.wait(0.8);
       if (!alive()) return;
     }
+    // End of the Mass (after the closing hymn): stop everything and tell the viewer.
+    this.speech?.cancel();
+    this.speech = null;
+    this.music?.stop();
+    this.music = null;
+    this.ended = true;
     this.ui.finished();
   }
 }
