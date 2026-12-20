@@ -38,8 +38,8 @@
         { "speaker": "congregation", "text": "Và ở cùng cha." },
         { "speaker": "priest", "pose": "preach", "text": "Anh chị em thân mến, trong tuần Bát Nhật Giáng Sinh, Hội Thánh mừng kính Thánh Gia Thất: Chúa Giê-su, Đức Ma-ri-a và thánh Giu-se. Để xứng đáng cử hành mầu nhiệm thánh, chúng ta hãy thành thật nhìn nhận tội lỗi mình." },
         { "speaker": "none", "pose": "join", "hold": 3, "text": "(Thinh lặng giây lát)" },
-        { "speaker": "congregation", "text": "Tôi thú nhận cùng Thiên Chúa toàn năng, và cùng anh chị em, tôi đã phạm tội nhiều trong tư tưởng, lời nói, việc làm và những điều thiếu sót." },
-        { "speaker": "priest", "pose": "join", "text": "Xin Thiên Chúa toàn năng thương xót chúng ta, tha tội chúng ta, và dẫn đưa chúng ta đến sự sống đời đời." },
+        { "speaker": "congregation", "text": "Tôi thú nhận cùng Thiên Chúa toàn năng và cùng anh chị em: tôi đã phạm tội nhiều trong tư tưởng, lời nói, việc làm và những điều thiếu sót. Lỗi tại tôi, lỗi tại tôi, lỗi tại tôi mọi đàng. Vì vậy tôi xin Đức Bà Maria trọn đời đồng trinh, các Thiên thần, các Thánh, và anh chị em, khẩn cầu cho tôi trước tòa Thiên Chúa, Chúa chúng ta." },
+        { "speaker": "priest", "pose": "join", "text": "Xin Thiên Chúa toàn năng thương xót chúng ta, tha tội, và dẫn đưa chúng ta đến sự sống muôn đời." },
         { "speaker": "congregation", "text": "Amen." }
       ]
     },
