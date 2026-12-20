@@ -2,6 +2,9 @@ import { expect, type Page } from '@playwright/test';
 
 /** Replace the browser's speech engine: a fake Vietnamese voice (or none) that records what it is asked to say. */
 export async function fakeSpeech(page: Page, opts: { vietnamese: boolean; ms?: number; voices?: string[]; neverEnd?: boolean }) {
+  // Tests never depend on the real videos someone may have in public/media/: they answer 404 (the app then
+  // uses its voice). Video tests register their own route afterwards, which takes precedence.
+  await page.route('**/media/**/*.mp4', r => r.fulfill({ status: 404, body: '' }));
   await page.addInitScript(({ vietnamese, ms, voices, neverEnd }) => {
     // Software rendering in headless Chrome is slow: use the app's low-graphics mode unless a test asks otherwise.
     localStorage.setItem('thanhLe.quality', 'low');

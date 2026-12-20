@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import massData from '../../src/content/mass-2026-12-27.json';
+import { applyTexts } from '../../src/content/texts.js';
 import type { Mass } from '../../src/types';
 import { isVoiced, lineId, spokenText } from '../../src/types';
 
@@ -55,7 +56,8 @@ describe('scripts/generate-voice.mjs', () => {
   it('--list uses the same line ids as the app (real Mass content)', () => {
     const out = execFileSync(process.execPath, [script, '--list'], { cwd: root, encoding: 'utf8' });
     const ids = out.trim().split('\n').map(l => l.split(/\s+/)[0]);
-    const mass = massData as Mass;
+    // the app's Mass: the script plus the full texts from texts-2026-12-27.md
+    const mass = applyTexts(massData as Mass, readFileSync(path.join(root, 'src/content/texts-2026-12-27.md'), 'utf8')).mass;
     const expected = mass.cues.flatMap(c => c.lines.map((l, j) => ({ l, id: lineId(c, j) })))
       .filter(({ l }) => isVoiced(l.speaker) && spokenText(l.text)).map(x => x.id); // stage directions are not voiced
     expect(ids).toEqual(expected);
