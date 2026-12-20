@@ -193,10 +193,8 @@
         { "speaker": "none", "pose": "offer", "hold": 4, "text": "(Linh mục dâng bánh)" },
         { "speaker": "none", "pose": "offer", "hold": 4, "text": "(Linh mục dâng rượu)" },
         { "speaker": "none", "gesture": "lavabo", "hold": 3, "text": "(Linh mục rửa tay)" },
-        { "speaker": "priest", "pose": "greet", "posture": "stand", "text": "Anh chị em hãy cầu nguyện, để hy lễ của tôi cũng là của anh chị em được đẹp lòng Thiên Chúa là Cha toàn năng." },
-        { "speaker": "congregation", "text": "Xin Chúa nhận lễ vật này do tay cha, để ca tụng và tôn vinh danh Chúa, và cũng để mưu ích cho chúng tôi và toàn thể Hội Thánh thánh thiện của Chúa." },
-        { "speaker": "priest", "pose": "orans", "ref": "Lời nguyện tiến lễ (Sách Lễ)", "text": "" },
-        { "speaker": "congregation", "text": "Amen." }
+        { "speaker": "priest", "pose": "greet", "posture": "stand", "text": "Anh chị em hãy cầu nguyện để hy lễ của tôi cũng là của anh chị em được Thiên Chúa là Cha toàn năng chấp nhận." },
+        { "speaker": "congregation", "text": "Xin Chúa nhận hy lễ bởi tay cha, để ca tụng tôn vinh danh Chúa, và mưu ích cho chúng ta cùng toàn thể Hội Thánh Người." }
       ]
     },
     {
@@ -207,8 +205,6 @@
       "posture": "stand",
       "priestAt": "altar",
       "lines": [
-        { "speaker": "priest", "pose": "greet", "text": "Anh chị em hãy cầu nguyện để hy lễ của tôi cũng là của anh chị em được Thiên Chúa là Cha toàn năng chấp nhận." },
-        { "speaker": "congregation", "text": "Xin Chúa nhận hy lễ bởi tay cha, để ca tụng tôn vinh danh Chúa, và mưu ích cho chúng ta cùng toàn thể Hội Thánh Người." },
         { "speaker": "priest", "pose": "greet", "text": "Chúa ở cùng anh chị em." },
         { "speaker": "congregation", "text": "Và ở cùng cha." },
         { "speaker": "priest", "pose": "orans", "text": "Hãy nâng tâm hồn lên." },
