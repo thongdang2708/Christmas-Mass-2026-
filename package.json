@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "test:all": "vitest run && playwright test",
     "deploy": "scripts/deploy.sh",
-    "deploy:rollback": "scripts/deploy.sh --rollback"
+    "deploy:rollback": "scripts/deploy.sh --rollback",
+    "media:upload": "scripts/upload-media.sh"
   },
   "dependencies": {
     "three": "^0.187.0"

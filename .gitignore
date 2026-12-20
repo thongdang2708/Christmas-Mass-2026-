@@ -5,3 +5,11 @@ dist
 test-results
 playwright-report
 tests/.tmp
+
+# Videos of the sung parts: too big for git; uploaded to the VPS with `npm run media:upload` (see MEDIA.md)
+public/media/**/*.mp4
+public/media/**/*.webm
+public/media/**/*.mov
+
+# Private server settings for deploying from this Mac (see .env.deploy.example)
+.env.deploy

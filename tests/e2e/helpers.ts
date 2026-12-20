@@ -51,9 +51,10 @@ export const said = (page: Page) => page.evaluate(() => (window as any).__said) 
 export function watchErrors(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
-  page.on('console', m => { if (m.type() === 'error' && !/favicon|fonts\.g/.test(m.text() + (m.location().url ?? ''))) errors.push(m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !/favicon|fonts\.g|\/media\/.*\.(mp4|webm|mov)/.test(m.text() + (m.location().url ?? ''))) errors.push(m.text()); });
   // Only the app's own requests: a third-party hiccup (e.g. Google Fonts) is not an app error.
-  const own = (url: string) => url.startsWith('http://localhost');
+  // Videos (media/) are optional: a missing one gives 404 and the app uses its own voice instead.
+  const own = (url: string) => url.startsWith('http://localhost') && !/\/media\/.*\.(mp4|webm|mov)$/.test(url);
   page.on('requestfailed', r => { if (own(r.url())) errors.push(`request failed: ${r.url()}`); });
   page.on('response', r => { if (r.status() >= 400 && own(r.url())) errors.push(`${r.status()} ${r.url()}`); });
   return { check: () => expect(errors, errors.join('\n')).toEqual([]) };

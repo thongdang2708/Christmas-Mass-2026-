@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { caption, fakeSpeech, makeWav, watchErrors } from './helpers';
 
@@ -186,6 +187,46 @@ test.describe('Controls', () => {
     await expect(page.locator('#panel')).toHaveClass(/open/);
     await page.locator('#chapters button', { hasText: 'Bài giảng' }).click();
     await expect(page.locator('#cue-title')).toContainText('Bài giảng');
+  });
+});
+
+test.describe('Videos of the sung parts', () => {
+  const testVideo = readFileSync(new URL('../fixtures/test-video.webm', import.meta.url));
+
+  test('"Ca nhập lễ" plays its video in a window, then the Mass goes on', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true, ms: 200 });
+    const errors = watchErrors(page);
+    await page.route('**/media/2026-12-27/*.mp4', r => r.fulfill({ body: testVideo, contentType: 'video/webm' }));
+    await page.goto('/?speed=1'); // the test clip lasts 8 s
+    await page.click('#start-btn');
+    const box = page.locator('#video-box');
+    await expect(box).toBeVisible();
+    await expect(caption(page)).toContainText('🎬 Video');
+    expect(await page.locator('#mass-video').evaluate((v: HTMLVideoElement) => v.currentSrc)).toContain('media/2026-12-27/ca-nhap-le.mp4');
+    // pause / resume control the video too
+    await page.click('#btn-play');
+    await expect.poll(() => page.locator('#mass-video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await page.click('#btn-play');
+    await expect.poll(() => page.locator('#mass-video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
+    // ⤢ enlarges it
+    await page.click('#video-box .video-size');
+    await expect(box).toHaveClass(/large/);
+    // when it ends, the window closes and the next part begins
+    await expect(box).toBeHidden({ timeout: 20_000 });
+    await expect(page.locator('#cue-title')).toContainText('Dấu Thánh Giá', { timeout: 90_000 }); // the priest still walks up the aisle at normal speed
+    errors.check();
+  });
+
+  test('a missing video file never stops the Mass: the built-in voice sings instead', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true, ms: 200 });
+    const errors = watchErrors(page);
+    await page.route('**/media/2026-12-27/*.mp4', r => r.fulfill({ status: 404, body: '' }));
+    await page.goto('/?speed=4');
+    await page.click('#start-btn');
+    await expect(caption(page)).toContainText('Giọng trình duyệt');
+    await expect(page.locator('#video-box')).toBeHidden();
+    await expect(page.locator('#cue-title')).toContainText('Dấu Thánh Giá', { timeout: 30_000 });
+    errors.check();
   });
 });
 

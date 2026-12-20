@@ -9,9 +9,17 @@
 #                        SITE_URL (checked after the switch; rolls back automatically if it is not healthy),
 #                        KEEP (5)
 #
-# Usage:  npm run build && SSH_HOST=… SSH_USER=… DEPLOY_PATH=/var/www/thanh-le scripts/deploy.sh
+# Usage:  npm run build && scripts/deploy.sh   (on a Mac: settings from the private file .env.deploy)
 #         scripts/deploy.sh --rollback      # switch back to the previous release
 set -euo pipefail
+
+# Server settings: from the environment (GitHub Actions secrets), else from the private file .env.deploy.
+if [[ -f .env.deploy ]]; then
+  while IFS='=' read -r k v; do
+    [[ "$k" =~ ^[A-Z_]+$ ]] || continue
+    [[ -n "${!k:-}" ]] || export "$k=${v/#\~/$HOME}"
+  done < .env.deploy
+fi
 
 : "${SSH_HOST:?set SSH_HOST}" "${SSH_USER:?set SSH_USER}" "${DEPLOY_PATH:?set DEPLOY_PATH}"
 PORT="${SSH_PORT:-22}"
@@ -40,7 +48,8 @@ echo "⬆︎  Uploading release $ID to $REMOTE:$DEPLOY_PATH"
 remote "mkdir -p '$DEPLOY_PATH/releases/$ID'"
 # Copy onto the previous release first (hard links), so rsync only sends what changed, e.g. new audio.
 remote "cd '$DEPLOY_PATH' && if [ -e current ]; then cp -al current/. 'releases/$ID/' 2>/dev/null || true; fi"
-rsync -az --delete -e "ssh ${SSH_OPTS[*]}" dist/ "$REMOTE:$DEPLOY_PATH/releases/$ID/"
+# Videos (media/) are not part of a release: they live in $DEPLOY_PATH/media, uploaded by scripts/upload-media.sh.
+rsync -az --delete --exclude=/media/ -e "ssh ${SSH_OPTS[*]}" dist/ "$REMOTE:$DEPLOY_PATH/releases/$ID/"
 
 previous=$(remote "readlink '$DEPLOY_PATH/current' 2>/dev/null || true")
 switch_to "$ID"

@@ -2,13 +2,14 @@ import type { Figure } from '../actors/Figure';
 import type { CameraDirector } from '../camera/CameraDirector';
 import { Church, STATION_FACING, route, stationPos } from '../scene/Church';
 import type { Cue, Line, LectorStation, Mass, PriestStation } from '../types';
-import { isVoiced, lineId } from '../types';
+import { isVoiced, lineId, sungLines } from '../types';
+import type { VideoClip, VideoPlayerLike } from '../media/VideoPlayer';
 import { announceRef } from '../content/refs';
 import type { Speech, VoiceMode, VoiceSystem } from '../voice/VoiceSystem';
 
 export interface RunnerUI {
   setCue(index: number, cue: Cue): void;
-  caption(line: Line, mode: VoiceMode | 'placeholder' | 'silent'): void;
+  caption(line: Line, mode: VoiceMode | 'placeholder' | 'silent' | 'video'): void;
   finished(): void;
   setPaused?(paused: boolean): void;
 }
@@ -28,6 +29,7 @@ export class MassRunner {
   private timers: { at: number; resolve: () => void }[] = [];
   private speech: Speech | null = null;
   private music: { stop(): void } | null = null;
+  private clip: VideoClip | null = null;
   private priestAt: PriestStation = 'entrance';
   private lectorAt: LectorStation = 'seat';
 
@@ -39,6 +41,8 @@ export class MassRunner {
     private voice: VoiceSystem,
     private camera: CameraDirector,
     private ui: RunnerUI,
+    /** Plays the real recordings set with "video" in the Mass script (optional). */
+    private video?: VideoPlayerLike,
   ) {}
 
   wait = (s: number) => new Promise<void>(resolve => this.timers.push({ at: this.time + s, resolve }));
@@ -62,6 +66,8 @@ export class MassRunner {
     this.speech = null;
     this.music?.stop();
     this.music = null;
+    this.clip?.stop();
+    this.clip = null;
     if (this.paused) this.setPaused(false);
     const cues = this.mass.cues;
     this.index = Math.max(0, Math.min(index, cues.length - 1));
@@ -85,6 +91,7 @@ export class MassRunner {
   setPaused(p: boolean) {
     this.paused = p;
     if (p) this.voice.pause(); else this.voice.resume();
+    if (p) this.video?.pause(); else this.video?.resume();
     this.ui.setPaused?.(p);
   }
 
@@ -111,6 +118,9 @@ export class MassRunner {
         this.lectorAt = cue.lectorAt;
       }
 
+      // A real recording for this part (if configured) replaces its sung lines.
+      const video = cue.video && this.video ? { src: cue.video, ...sungLines(cue) } : null;
+
       for (let j = 0; j < cue.lines.length; j++) {
         const line = cue.lines[j];
         if (line.speaker === 'priest' || line.pose || line.gesture) await priestMove;
@@ -122,12 +132,25 @@ export class MassRunner {
         const gesture = line.gesture ? this.priest.gesture(line.gesture, this.wait) : Promise.resolve();
         if (line.sfx) this.voice.ring(line.sfx === 'bell' ? 3 : 6);
 
+        let played = false;
+        if (video && j === video.from) {
+          this.ui.caption(line, 'video');
+          this.clip = this.video!.play(video.src);
+          played = await this.clip.done;
+          this.clip = null;
+          if (!alive()) return;
+          if (played) j = video.to; // the recording covered these lines
+          // not played (file missing or unplayable): carry on with the built-in voice below
+        }
+
         // Sung parts (entrance hymn, Alleluia, Sanctus…) have the organ underneath, so they are never silent.
-        if (line.speaker === 'choir' && !this.music) this.music = this.voice.organ();
+        if (!played && line.speaker === 'choir' && !this.music) this.music = this.voice.organ();
         const id = lineId(cue, j);
         const announcement = !line.text && line.ref ? announceRef(line.ref) : null;
 
-        if (!line.text && line.ref) {
+        if (played) {
+          // done: the video was this part
+        } else if (!line.text && line.ref) {
           // A reading whose full text has not been added yet (see README: copyright). The reader still
           // announces the passage aloud ("Bài Tin Mừng theo thánh Lu-ca, chương 2…") rather than leaving silence.
           this.ui.caption(line, 'placeholder');
@@ -160,6 +183,8 @@ export class MassRunner {
     // End of the Mass (after the closing hymn): stop everything and tell the viewer.
     this.speech?.cancel();
     this.speech = null;
+    this.clip?.stop();
+    this.clip = null;
     this.music?.stop();
     this.music = null;
     this.ended = true;

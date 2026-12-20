@@ -14,6 +14,7 @@
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { applyTexts } from '../src/content/texts.js';
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => {
   const [k, v] = a.replace(/^--/, '').split('=');
@@ -21,7 +22,11 @@ const args = Object.fromEntries(process.argv.slice(2).map(a => {
 }));
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const massPath = path.resolve(root, args.mass ?? 'src/content/mass-2026-12-27.json');
-const mass = JSON.parse(await readFile(massPath, 'utf8'));
+const baseMass = JSON.parse(await readFile(massPath, 'utf8'));
+// Full prayers/readings from texts-<massId>.md next to the script (the same merge the app does).
+const textsPath = path.join(path.dirname(massPath), `texts-${baseMass.id}.md`);
+const { mass, problems } = existsSync(textsPath) ? applyTexts(baseMass, await readFile(textsPath, 'utf8')) : { mass: baseMass, problems: [] };
+for (const p of problems) console.warn(`⚠ ${path.basename(textsPath)}: ${p}`);
 const outDir = path.join(root, 'public', 'audio', mass.id);
 const manifestPath = path.join(outDir, 'manifest.json');
 

@@ -1,15 +1,21 @@
 import * as THREE from 'three';
 import './style.css';
 import massData from './content/mass-2026-12-27.json';
+import textsMd from './content/texts-2026-12-27.md?raw';
+import { applyTexts } from './content/texts.js';
 import type { Mass } from './types';
 import { Church } from './scene/Church';
 import { Figure } from './actors/Figure';
 import { CameraDirector } from './camera/CameraDirector';
 import { VoiceSystem } from './voice/VoiceSystem';
+import { VideoPlayer } from './media/VideoPlayer';
 import { MassRunner } from './timeline/MassRunner';
 import { Overlay } from './ui/Overlay';
 
-const mass = massData as Mass;
+// Full prayers and readings come from texts-2026-12-27.md (see the instructions at its top).
+const texts = applyTexts(massData as Mass, textsMd);
+for (const p of texts.problems) console.warn(`texts-2026-12-27.md: ${p}`);
+const mass = texts.mass;
 
 // Renderer
 // ?quality=low (or localStorage 'thanhLe.quality' = 'low'): for weak phones and software rendering.
@@ -84,11 +90,14 @@ const ui = new Overlay(mass, {
   onJump: i => runner.start(i),
   onTogglePause: () => runner.togglePause(),
   onAuto: () => director.setAuto(!director.auto),
-  onVoice: (patch, apply) => voice.updateSettings(patch, apply),
+  onVoice: (patch, apply) => { voice.updateSettings(patch, apply); video.setVolume(voice.settings.volume, voice.settings.muted); },
 });
 director.onAutoChange = on => ui.setAuto(on);
 ui.setAuto(true);
-runner = new MassRunner(mass, church, priest, lector, voice, director, ui);
+// Real recordings ("video" in the Mass script) play in a window over the church, at the voice volume.
+const video = new VideoPlayer(document.querySelector<HTMLVideoElement>('#mass-video')!, document.querySelector<HTMLElement>('#video-box')!, speed);
+video.setVolume(voice.settings.volume, voice.settings.muted);
+runner = new MassRunner(mass, church, priest, lector, voice, director, ui, video);
 // Set the scene for the first cue, then hold until "Bắt đầu" (audio can only start after a click).
 runner.start(0);
 runner.setPaused(true);
@@ -111,7 +120,7 @@ voiceReady.then(() => {
 
 if (import.meta.env.DEV) {
   // Handle for automated tests (tests/e2e). Not included in production builds.
-  (window as any).__thanhLe = { runner, voice, priest, lector, church, director, camera, get pixelRatio() { return renderer.getPixelRatio(); }, get started() { return started; } };
+  (window as any).__thanhLe = { runner, voice, video, priest, lector, church, director, camera, get pixelRatio() { return renderer.getPixelRatio(); }, get started() { return started; } };
 }
 
 // Dynamic resolution: if frames get slow (high-DPI screen, busy computer), render fewer pixels so moving the

@@ -11,11 +11,12 @@ const SPEAKER_LABEL: Record<Speaker, string> = {
   none: '',
 };
 
-const MODE_LABEL: Record<VoiceMode | 'placeholder' | 'silent', string> = {
+const MODE_LABEL: Record<VoiceMode | 'placeholder' | 'silent' | 'video', string> = {
   recorded: '🔊 Giọng 3D',
   browser: '🗣 Giọng trình duyệt',
   captions: '💬 Phụ đề',
   placeholder: '📖 Bài đọc',
+  video: '🎬 Video',
   silent: '',
 };
 
@@ -154,7 +155,7 @@ export class Overlay implements RunnerUI {
     $('#cue-title').textContent = `${cue.chapter} · ${cue.title}${cue.ref ? ` (${cue.ref})` : ''}`;
   }
 
-  caption(line: Line, mode: VoiceMode | 'placeholder' | 'silent') {
+  caption(line: Line, mode: VoiceMode | 'placeholder' | 'silent' | 'video') {
     const box = $('#caption');
     box.className = `caption ${line.speaker}`;
     const who = SPEAKER_LABEL[line.speaker];

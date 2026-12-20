@@ -53,6 +53,10 @@ The full readings (St 15; Hr 11; Lc 2,22-40), the psalm verses and the three pre
 ## Deploy (CI/CD)
 GitHub Actions runs the type check, unit tests, build and browser tests on every push and pull request, and deploys `main` to your VPS over SSH. Copy-paste setup: **[VPS-DEPLOY-STEPS.md](VPS-DEPLOY-STEPS.md)** · detailed guide: [SETUP-GUIDE.md](SETUP-GUIDE.md) · how it works: [DEPLOY.md](DEPLOY.md).
 
+**Videos of the sung parts** (Ca nhập lễ, Đáp ca, Tung hô Tin Mừng, Nghi thức hiệp lễ, Ca kết lễ): put the mp4 files in `public/media/2026-12-27/`, see **[MEDIA.md](MEDIA.md)**.
+
+**Full prayers and readings** (Kinh Vinh Danh, Bài đọc 1 & 2, Kinh Tin Kính…): paste them into **[src/content/texts-2026-12-27.md](src/content/texts-2026-12-27.md)**, one paragraph per caption (instructions at the top of the file).
+
 ## Structure
 See **[ARCHITECTURE.md](ARCHITECTURE.md)** for diagrams of the components, startup, frame loop, Mass timeline and voice flow.
 

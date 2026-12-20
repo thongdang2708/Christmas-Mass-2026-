@@ -5,14 +5,15 @@ import { Figure } from '../../src/actors/Figure';
 import { MassRunner } from '../../src/timeline/MassRunner';
 import { stationPos } from '../../src/scene/Church';
 import type { Line, Mass } from '../../src/types';
-import { isVoiced, lineId } from '../../src/types';
+import { isVoiced, lineId, sungLines } from '../../src/types';
 
 const mass = massData as Mass;
 const style = { robe: 0xffffff, skin: 0xd9a77e, hair: 0x111111 };
 
 interface Caption { cue: number; line: Line; mode: string; priestPos: THREE.Vector3; lectorPos: THREE.Vector3 }
 
-function setup() {
+/** video: 'plays' = every configured video plays for 30 s · 'missing' = the files cannot be played · none = no player. */
+function setup(video?: 'plays' | 'missing') {
   const priest = new Figure({ ...style, outer: 0xffffff });
   const lector = new Figure(style);
   const captions: Caption[] = [];
@@ -39,7 +40,16 @@ function setup() {
     }),
     finished: () => { finished = true; },
   };
-  const runner = new MassRunner(mass, church as any, priest, lector, voice as any, camera as any, ui);
+  const videos: { src: string; stop: ReturnType<typeof vi.fn> }[] = [];
+  const player = {
+    play: vi.fn((src: string) => {
+      const clip = { src, stop: vi.fn() };
+      videos.push(clip);
+      return { done: video === 'plays' ? runner.wait(30).then(() => true) : Promise.resolve(false), stop: clip.stop };
+    }),
+    pause: vi.fn(), resume: vi.fn(),
+  };
+  const runner: MassRunner = new MassRunner(mass, church as any, priest, lector, voice as any, camera as any, ui, video ? player : undefined);
   const step = async (seconds: number) => {
     for (let t = 0; t < seconds; t += 0.05) {
       runner.tick(0.05);
@@ -49,7 +59,7 @@ function setup() {
     }
   };
   const runToEnd = async (limit = 2000) => { for (let i = 0; i < limit && !finished; i++) await step(1); };
-  return { runner, priest, lector, captions, postures, spoken, voice, organs, camera, cancels, step, runToEnd, get finished() { return finished; } };
+  return { runner, priest, lector, captions, postures, spoken, voice, organs, camera, cancels, videos, player, step, runToEnd, get finished() { return finished; } };
 }
 
 describe('MassRunner: a full Mass', () => {
@@ -173,5 +183,68 @@ describe('MassRunner: controls', () => {
     const s = setup();
     s.runner.start(-5); expect(s.runner.index).toBe(0);
     s.runner.start(999); expect(s.runner.index).toBe(mass.cues.length - 1);
+  });
+});
+
+describe('Videos of the sung parts ("video" in the Mass script)', () => {
+  const withVideo = mass.cues.map((c, i) => ({ c, i })).filter(x => x.c.video);
+
+  it('the five sung parts are configured, each with its own file under media/', () => {
+    expect(withVideo.map(x => x.c.title)).toEqual(['Ca nhập lễ', 'Đáp ca', 'Tung hô Tin Mừng', 'Nghi thức hiệp lễ', 'Ca kết lễ']);
+    for (const { c } of withVideo) expect(c.video).toMatch(/^media\/2026-12-27\/[a-z-]+\.mp4$/);
+    expect(new Set(withVideo.map(x => x.c.video)).size).toBe(withVideo.length);
+  });
+
+  it('a video replaces only the sung lines of its part', () => {
+    const range = (id: string) => sungLines(mass.cues.find(c => c.id === id)!);
+    expect(range('nhap_le')).toEqual({ from: 0, to: 0 });   // the entrance hymn, not the action after it
+    expect(range('dap_ca')).toEqual({ from: 0, to: 2 });    // cantor · people's response · cantor
+    expect(range('tung_ho')).toEqual({ from: 0, to: 2 });   // Alleluia · verse · Alleluia
+    const hiep = mass.cues.find(c => c.id === 'hiep_le')!;
+    const r = range('hiep_le');
+    expect(r.from).toBe(r.to);
+    expect(hiep.lines[r.from].speaker).toBe('choir');       // only the communion hymn: the priest's prayers stay
+    expect(range('ra_ve')).toEqual({ from: 0, to: 0 });
+  });
+
+  it('when the videos play, they are used instead of the voice and organ for those lines', async () => {
+    const s = setup('plays');
+    s.runner.start(0);
+    await s.runToEnd();
+    expect(s.finished).toBe(true);
+    expect(s.videos.map(v => v.src)).toEqual(withVideo.map(x => x.c.video));
+    for (const { c, i } of withVideo) {
+      const { from, to } = sungLines(c);
+      const covered = new Set(Array.from({ length: to - from + 1 }, (_, k) => lineId(c, from + k)));
+      expect(s.spoken.filter(x => covered.has(x.id)), c.title).toEqual([]);           // not read by the computer voice
+      expect(s.captions.find(x => x.cue === i && x.mode === 'video')?.line, c.title).toBe(c.lines[from]);
+    }
+    // the rest of "Nghi thức hiệp lễ" (the priest's prayers) is still spoken
+    const hiep = mass.cues.find(c => c.id === 'hiep_le')!;
+    expect(s.spoken.some(x => x.id === lineId(hiep, 0))).toBe(true);
+  });
+
+  it('a missing video never stops the Mass: the built-in voice and organ take over', async () => {
+    const s = setup('missing');
+    s.runner.start(0);
+    await s.runToEnd();
+    expect(s.finished).toBe(true);
+    expect(s.videos.length).toBe(withVideo.length);                                     // each was tried
+    const tungHo = mass.cues.find(c => c.id === 'tung_ho')!;
+    expect(s.spoken.filter(x => x.id.startsWith('tung_ho_')).length).toBe(tungHo.lines.length); // and then sung by the voice
+    expect(s.organs.length).toBeGreaterThan(0);
+  });
+
+  it('pause, jump and the end of the Mass control the video', async () => {
+    const s = setup('plays');
+    s.runner.start(0);
+    await s.step(2);
+    expect(s.videos.length).toBe(1);
+    s.runner.setPaused(true);
+    expect(s.player.pause).toHaveBeenCalled();
+    s.runner.setPaused(false);
+    expect(s.player.resume).toHaveBeenCalled();
+    s.runner.start(3);                                                                   // jump to another part
+    expect(s.videos[0].stop).toHaveBeenCalled();
   });
 });

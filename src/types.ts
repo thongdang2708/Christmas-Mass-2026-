@@ -30,6 +30,11 @@ export interface Cue {
   posture: Posture;
   priestAt: PriestStation;
   lectorAt?: LectorStation;
+  /**
+   * Optional real recording for this part, e.g. "media/2026-12-27/ca-nhap-le.mp4" (a file in public/).
+   * It plays instead of the cue's sung lines (see sungLines); without the file the built-in voice is used.
+   */
+  video?: string;
   lines: Line[];
 }
 
@@ -41,6 +46,19 @@ export interface Mass {
   color: string;
   source: { url: string; missalUrl: string; credit: string };
   cues: Cue[];
+}
+
+/**
+ * The lines a cue's video replaces: from the first choir/cantor line, while the singing goes on
+ * (choir, cantor, and the congregation's sung response). A cue without sung lines: all of them.
+ */
+export function sungLines(cue: Cue): { from: number; to: number } {
+  const sung = (s: Speaker) => s === 'choir' || s === 'cantor';
+  const from = cue.lines.findIndex(l => sung(l.speaker));
+  if (from < 0) return { from: 0, to: cue.lines.length - 1 };
+  let to = from;
+  while (to + 1 < cue.lines.length && (sung(cue.lines[to + 1].speaker) || cue.lines[to + 1].speaker === 'congregation')) to++;
+  return { from, to };
 }
 
 /** Stable id for a line, shared with scripts/generate-voice.mjs → audio file name. */
