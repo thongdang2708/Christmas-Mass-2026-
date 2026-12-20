@@ -12,6 +12,9 @@ test.describe('Start screen and 3D scene', () => {
     await expect(page.locator('#start-title')).toHaveText(/Lễ Thánh Gia Thất/);
     await expect(page.locator('#start-date')).toHaveText('Chúa Nhật 27/12/2026');
     await expect(page.locator('#chapters button')).toHaveCount(16);
+    // the menu shows only the names of the parts, without scripture references
+    await expect(page.locator('#chapters button', { hasText: 'Bài đọc 1' })).toHaveText('Bài đọc 1');
+    for (const b of await page.locator('#chapters button').allInnerTexts()) expect(b).not.toMatch(/\d+,\d+/);
     await expect(page.locator('#voice-info')).toContainText('Fake Tiếng Việt');
     await expect(page.locator('#credit a')).toHaveAttribute('href', 'https://i-catholic.org/lich-phung-vu/2026-12-27');
 
