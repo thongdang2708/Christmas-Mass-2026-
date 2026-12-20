@@ -16,6 +16,8 @@ export interface VideoClip {
 /** What the Mass runner needs; tests use a fake. */
 export interface VideoPlayerLike {
   play(src: string): VideoClip;
+  /** Stops whatever is playing (moving to another part, or the end of the Mass). */
+  stop(): void;
   pause(): void;
   resume(): void;
 }
@@ -80,6 +82,10 @@ export class VideoPlayer implements VideoPlayerLike {
     this.active = clip;
     if (!this.paused) this.start();
     return clip;
+  }
+
+  stop() {
+    this.active?.stop();
   }
 
   pause() {
