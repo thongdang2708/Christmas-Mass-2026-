@@ -44,7 +44,7 @@ fi
 [[ -f dist/index.html ]] || { echo "dist/index.html not found: run 'npm run build' first." >&2; exit 1; }
 ID="${RELEASE_ID:-$(date -u +%Y%m%d%H%M%S)}"
 
-echo "⬆︎  Uploading release $ID to $REMOTE:$DEPLOY_PATH"
+echo "⬆︎  Uploading release $ID to the VPS ($DEPLOY_PATH)"   # the server address is not printed
 remote "mkdir -p '$DEPLOY_PATH/releases/$ID'"
 # Copy onto the previous release first (hard links), so rsync only sends what changed, e.g. new audio.
 remote "cd '$DEPLOY_PATH' && if [ -e current ]; then cp -al current/. 'releases/$ID/' 2>/dev/null || true; fi"
@@ -56,7 +56,7 @@ switch_to "$ID"
 echo "✔  Live: $ID"
 
 if [[ -n "${SITE_URL:-}" ]]; then
-  echo "🩺 Checking $SITE_URL"
+  echo "🩺 Checking the site"
   ok=0
   for _ in 1 2 3 4 5; do
     if curl -fsS --max-time 10 "$SITE_URL" | grep -q 'id="app"'; then ok=1; break; fi

@@ -190,7 +190,7 @@ describe('Videos of the sung parts ("video" in the Mass script)', () => {
   const withVideo = mass.cues.map((c, i) => ({ c, i })).filter(x => x.c.video);
 
   it('the five sung parts are configured, each with its own file under media/', () => {
-    expect(withVideo.map(x => x.c.title)).toEqual(['Ca nhập lễ', 'Đáp ca', 'Tung hô Tin Mừng', 'Nghi thức hiệp lễ', 'Ca kết lễ']);
+    expect(withVideo.map(x => x.c.title)).toEqual(['Ca nhập lễ', 'Đáp ca', 'Tung hô Tin Mừng', 'Chuẩn bị lễ vật', 'Nghi thức hiệp lễ', 'Ca kết lễ']);
     for (const { c } of withVideo) expect(c.video).toMatch(/^media\/2026-12-27\/[a-z-]+\.mp4$/);
     expect(new Set(withVideo.map(x => x.c.video)).size).toBe(withVideo.length);
   });
@@ -205,6 +205,9 @@ describe('Videos of the sung parts ("video" in the Mass script)', () => {
     expect(r.from).toBe(r.to);
     expect(hiep.lines[r.from].speaker).toBe('choir');       // only the communion hymn: the priest's prayers stay
     expect(range('ra_ve')).toEqual({ from: 0, to: 0 });
+    const tien = mass.cues.find(c => c.id === 'tien_le')!;
+    expect(range('tien_le')).toEqual({ from: 0, to: 0 });     // the offertory hymn only
+    expect(tien.lines[0].text).toContain('ca tiến lễ');
   });
 
   it('when the videos play, they are used instead of the voice and organ for those lines', async () => {

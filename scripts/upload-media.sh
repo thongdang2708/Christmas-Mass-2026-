@@ -23,8 +23,11 @@ REMOTE="$SSH_USER@$SSH_HOST"
 count=$(find public/media -type f \( -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mov' \) | wc -l | tr -d ' ')
 [[ "$count" -gt 0 ]] || { echo "No videos in public/media/ yet." >&2; exit 1; }
 
-echo "⬆︎  Uploading $count video(s) to $REMOTE:$DEPLOY_PATH/media/"
+echo "⬆︎  Uploading $count video(s) to the VPS ($DEPLOY_PATH/media/)"   # the server address is not printed
 ssh "${SSH_OPTS[@]}" "$REMOTE" "mkdir -p '$DEPLOY_PATH/media'"
 # --partial: a broken upload of a big file resumes where it stopped. No --delete: nothing on the VPS is removed.
-rsync -av --partial --progress --chmod=D2775,F664 --exclude='.gitkeep' -e "ssh ${SSH_OPTS[*]}" public/media/ "$REMOTE:$DEPLOY_PATH/media/"
+# (No --chmod: the rsync that ships with macOS does not accept the D…/F… form. Permissions are set below.)
+rsync -av --partial --progress --exclude='.gitkeep' -e "ssh ${SSH_OPTS[*]}" public/media/ "$REMOTE:$DEPLOY_PATH/media/"
+# Readable by nginx (others: read), writable by the owner and the site group.
+ssh "${SSH_OPTS[@]}" "$REMOTE" "chmod -R u+rwX,g+rwX,o+rX '$DEPLOY_PATH/media'"
 echo "✔  Done."

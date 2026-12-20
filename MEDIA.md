@@ -11,6 +11,7 @@ public/media/2026-12-27/
 ├── ca-nhap-le.mp4          → Ca nhập lễ
 ├── dap-ca.mp4              → Đáp ca
 ├── tung-ho-tin-mung.mp4    → Tung hô Tin Mừng
+├── dang-le.mp4             → Chuẩn bị lễ vật   (only the offertory hymn: the priest's actions and prayers stay)
 ├── hiep-le.mp4             → Nghi thức hiệp lễ   (only the communion hymn: the priest's prayers stay)
 └── ca-ket-le.mp4           → Ca kết lễ
 ```
@@ -47,6 +48,9 @@ Videos live **outside the releases**, in `/var/www/thanh-le/media/`, so deploys 
 npm run media:upload
 ```
 The server settings come from a private file, `.env.deploy` (never committed): copy `.env.deploy.example` and fill it in.
+Settings typed in the terminal win over the file: if an upload uses a wrong value (e.g. a placeholder key),
+run `unset SSH_HOST SSH_USER SSH_KEY DEPLOY_PATH SITE_URL` and then `npm run media:upload` again.
+The script never prints the server's address; only a failed SSH login does (keep that output private).
 
 **One-time nginx change** (as root on the VPS): add this block to `/etc/nginx/sites-available/thanh-le`,
 just before `location / {` (it is already in `deploy/nginx.conf`):
