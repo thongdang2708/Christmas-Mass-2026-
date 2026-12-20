@@ -12,7 +12,7 @@ describe('texts-2026-12-27.md (full prayers and readings)', () => {
   it('the real file has no problems: every part name exists and has a placeholder', () => {
     const { problems } = applyTexts(mass, realFile);
     expect(problems).toEqual([]);
-    expect(parseTexts(realFile).map(s => s.part)).toEqual(['vinh_danh', 'bai_doc_1', 'bai_doc_2', 'tin_kinh']);
+    expect(parseTexts(realFile).map(s => s.part)).toEqual(['vinh_danh', 'bai_doc_1', 'bai_doc_2', 'tin_mung', 'tin_kinh']);
   });
 
   it('each part replaces the right placeholder line', () => {

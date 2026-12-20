@@ -147,7 +147,6 @@
         { "speaker": "priest", "gesture": "signCross", "text": "Tin Mừng Chúa Giê-su Ki-tô theo thánh Lu-ca." },
         { "speaker": "congregation", "text": "Lạy Chúa, vinh danh Chúa." },
         { "speaker": "priest", "pose": "read", "ref": "Lc 2,22-40", "text": "" },
-        { "speaker": "priest", "pose": "read", "text": "Còn Hài Nhi ngày càng lớn lên, thêm vững mạnh, đầy khôn ngoan, và hằng được ân nghĩa cùng Thiên Chúa." },
         { "speaker": "priest", "pose": "read", "text": "Đó là Lời Chúa." },
         { "speaker": "congregation", "text": "Lạy Chúa Ki-tô, ngợi khen Chúa." }
       ]

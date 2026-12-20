@@ -150,17 +150,22 @@ test.describe('Sung parts and readings are never silent', () => {
     errors.check();
   });
 
-  test('Tin Mừng: the Gospel passage is announced by the priest, then the dialogue continues', async ({ page }) => {
+  test('Tin Mừng: the priest reads the full Gospel (from texts-2026-12-27.md), then the dialogue continues', async ({ page }) => {
     await fakeSpeech(page, { vietnamese: true, ms: 300, voices: [NAM_MINH, HOAI_MY] });
     const errors = watchErrors(page);
     await page.goto('/?cue=8&speed=3');
-    const gospel = 'Bài Tin Mừng theo thánh Lu-ca, chương 2, câu 22 đến 40.';
-    await expect.poll(async () => (await said(page)).map(s => s.text), { timeout: 60_000 }).toContain('Đó là Lời Chúa.');
+    await expect.poll(async () => (await said(page)).map(s => s.text), { timeout: 90_000 }).toContain('Đó là Lời Chúa.');
     const s = await said(page);
-    const i = s.findIndex(x => x.text === gospel);
+    const i = s.findIndex(x => x.text.startsWith('Khi đã đủ thời gian'));         // the first paragraph of the Gospel
     expect(i).toBeGreaterThan(-1);
-    expect(s[i].voice).toBe(NAM_MINH);
+    expect(s[i].voice).toBe(NAM_MINH);                                             // read by the priest
     expect(s[i - 1].text).toBe('Lạy Chúa, vinh danh Chúa.');
+    const end = s.findIndex(x => x.text === 'Đó là Lời Chúa.');
+    const gospel = s.slice(i, end);                                                 // the browser voice reads long paragraphs in pieces
+    expect(gospel.every(x => x.voice === NAM_MINH)).toBe(true);                    // all by the priest
+    expect(gospel.some(x => x.text.startsWith('Khi hai ông bà'))).toBe(true);      // up to the last paragraph
+    expect(s.filter(x => x.text.includes('Hài Nhi ngày càng lớn lên')).length).toBe(1); // verse 40 is read once
+    expect(s.some(x => /\d/.test(x.text))).toBe(false);                            // no verse numbers read aloud
     expect(await debug(page, 'm.voice.musicPlaying')).toBe(false); // no organ under the Gospel
     errors.check();
   });
