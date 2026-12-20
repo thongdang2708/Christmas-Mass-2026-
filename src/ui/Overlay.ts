@@ -55,7 +55,7 @@ export class Overlay implements RunnerUI {
         lastChapter = cue.chapter;
       }
       const b = document.createElement('button');
-      b.innerHTML = `${esc(cue.title)}${cue.ref ? ` <small>${esc(cue.ref)}</small>` : ''}`;
+      b.textContent = cue.title; // the scripture reference is shown only in the title above the caption
       b.onclick = () => h.onJump(i);
       list.append(b);
       this.chapters.push(b);
