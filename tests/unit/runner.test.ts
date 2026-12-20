@@ -81,8 +81,8 @@ describe('MassRunner: a full Mass', () => {
     expect(s.captions.at(-1)!.cue).toBe(0);                                // restarted at "Ca nhập lễ"
   });
 
-  it('shows every line exactly once, in order', () => {
-    const expected = mass.cues.flatMap((c, i) => c.lines.map(l => ({ cue: i, line: l })));
+  it('shows every line exactly once, in order (empty slots for more text are skipped)', () => {
+    const expected = mass.cues.flatMap((c, i) => c.lines.filter(l => !(l.slot && !l.text)).map(l => ({ cue: i, line: l })));
     expect(s.captions.map(c => [c.cue, c.line])).toEqual(expected.map(e => [e.cue, e.line]));
   });
 

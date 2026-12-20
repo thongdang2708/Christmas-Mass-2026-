@@ -123,6 +123,7 @@ export class MassRunner {
 
       for (let j = 0; j < cue.lines.length; j++) {
         const line = cue.lines[j];
+        if (line.slot && !line.text) continue; // an empty place for more text: nothing to say yet
         if (line.speaker === 'priest' || line.pose || line.gesture) await priestMove;
         if (line.speaker === 'lector' || line.speaker === 'cantor') await lectorMove;
         if (!alive()) return;
