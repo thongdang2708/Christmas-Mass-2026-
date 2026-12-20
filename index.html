@@ -55,11 +55,8 @@
       cuộn / chụm 2 ngón để phóng to-thu nhỏ · <kbd>W</kbd><kbd>S</kbd> tiến/lùi · <kbd>A</kbd><kbd>D</kbd> trái/phải · <kbd>E</kbd><kbd>Q</kbd> lên/xuống</p>
   </div>
 
-  <!-- Real recordings of sung parts ("video" in the Mass script) play here. -->
-  <div id="video-box" hidden>
-    <video id="mass-video" playsinline preload="auto"></video>
-    <button class="video-size" title="Phóng to / thu nhỏ" aria-label="Phóng to / thu nhỏ video">⤢</button>
-  </div>
+  <!-- Real recordings of sung parts ("video" in the Mass script): only their sound is played, nothing is shown. -->
+  <audio id="mass-recording" preload="auto"></audio>
 
   <!-- Shown when the closing hymn is over. -->
   <div id="end-notice" hidden role="dialog" aria-modal="false" aria-labelledby="end-title">

@@ -1,5 +1,6 @@
 /**
- * Plays a real recording (mp4) for a sung part of the Mass, in a window over the 3D church.
+ * Plays the SOUND of a real recording (an mp4 file) for a sung part of the Mass. Nothing is shown on screen:
+ * the 3D church stays in view. (The element is an <audio>, which plays the audio track of an mp4.)
  *
  * Which parts have a video is set in the Mass script (`"video": "media/…mp4"` on a cue, see MEDIA.md).
  * When a file is missing or cannot be played, `done` resolves to false and the Mass goes on with the
@@ -27,13 +28,10 @@ export class VideoPlayer implements VideoPlayerLike {
   private active: { stop(): void } | null = null;
 
   constructor(
-    private el: HTMLVideoElement,
-    private box: HTMLElement,
-    /** ?speed=N (dev/testing): videos play faster too, up to the browser's limit. */
+    private el: HTMLMediaElement,
+    /** ?speed=N (dev/testing): recordings play faster too, up to the browser's limit. */
     private speed = 1,
-  ) {
-    box.querySelector<HTMLButtonElement>('.video-size')?.addEventListener('click', () => box.classList.toggle('large'));
-  }
+  ) {}
 
   /** Follows the voice volume / mute settings. */
   setVolume(volume: number, muted: boolean) {
@@ -56,7 +54,6 @@ export class VideoPlayer implements VideoPlayerLike {
       el.pause();
       el.removeAttribute('src');
       el.load();
-      this.box.hidden = true;
       if (this.active === clip) this.active = null;
     };
     const end = (ok: boolean) => {
@@ -67,10 +64,7 @@ export class VideoPlayer implements VideoPlayerLike {
     };
     const onEnded = () => end(true);
     const onError = () => end(false);
-    const onLoaded = () => {
-      clearInterval(timer);
-      this.box.hidden = false;
-    };
+    const onLoaded = () => clearInterval(timer);
     // A file that never loads (bad link, server down) must not hold up the Mass. Paused time does not count.
     let waited = 0;
     const timer = setInterval(() => {
