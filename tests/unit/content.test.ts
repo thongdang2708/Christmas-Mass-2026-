@@ -54,7 +54,7 @@ describe('Mass content: 27/12/2026, Lễ Thánh Gia Thất', () => {
       if (line.sfx) expect(['bell', 'bells']).toContain(line.sfx);
       if (line.hold !== undefined) expect(line.hold).toBeGreaterThan(0);
       // a line must show something: text, a reading placeholder, or a timed action
-      expect(Boolean(line.text) || Boolean(line.ref) || line.hold !== undefined || Boolean(line.gesture)).toBe(true);
+      expect(Boolean(line.text) || Boolean(line.ref) || line.hold !== undefined || Boolean(line.gesture) || Boolean(line.slot)).toBe(true);
     }
   });
 

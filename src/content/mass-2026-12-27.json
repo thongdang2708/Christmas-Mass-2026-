@@ -193,10 +193,8 @@
         { "speaker": "none", "pose": "offer", "hold": 4, "text": "(Linh mục dâng bánh)" },
         { "speaker": "none", "pose": "offer", "hold": 4, "text": "(Linh mục dâng rượu)" },
         { "speaker": "none", "gesture": "lavabo", "hold": 3, "text": "(Linh mục rửa tay)" },
-        { "speaker": "priest", "pose": "greet", "posture": "stand", "text": "Anh chị em hãy cầu nguyện, để hy lễ của tôi cũng là của anh chị em được đẹp lòng Thiên Chúa là Cha toàn năng." },
-        { "speaker": "congregation", "text": "Xin Chúa nhận lễ vật này do tay cha, để ca tụng và tôn vinh danh Chúa, và cũng để mưu ích cho chúng tôi và toàn thể Hội Thánh thánh thiện của Chúa." },
-        { "speaker": "priest", "pose": "orans", "ref": "Lời nguyện tiến lễ (Sách Lễ)", "text": "" },
-        { "speaker": "congregation", "text": "Amen." }
+        { "speaker": "priest", "pose": "greet", "posture": "stand", "text": "Anh chị em hãy cầu nguyện để hy lễ của tôi cũng là của anh chị em được Thiên Chúa là Cha toàn năng chấp nhận." },
+        { "speaker": "congregation", "text": "Xin Chúa nhận hy lễ bởi tay cha, để ca tụng tôn vinh danh Chúa, và mưu ích cho chúng ta cùng toàn thể Hội Thánh Người." }
       ]
     },
     {
@@ -210,15 +208,22 @@
         { "speaker": "priest", "pose": "greet", "text": "Chúa ở cùng anh chị em." },
         { "speaker": "congregation", "text": "Và ở cùng cha." },
         { "speaker": "priest", "pose": "orans", "text": "Hãy nâng tâm hồn lên." },
-        { "speaker": "congregation", "text": "Chúng tôi đang hướng về Chúa." },
+        { "speaker": "congregation", "text": "Chúng con đang hướng về Chúa." },
         { "speaker": "priest", "pose": "orans", "text": "Hãy tạ ơn Chúa là Thiên Chúa chúng ta." },
         { "speaker": "congregation", "text": "Thật là chính đáng." },
-        { "speaker": "choir", "text": "Thánh! Thánh! Thánh! Chúa là Thiên Chúa các đạo binh…", "hold": 6 },
+        { "speaker": "priest", "text": "", "slot": "tien_tung", "pose": "orans" },
+        { "speaker": "choir", "slot": "thanh_thanh", "text": "Thánh! Thánh! Thánh! Chúa là Thiên Chúa các đạo binh.Trời đất đầy vinh quang Chúa. Hoan hô Chúa trên các tầng trời. Chúc tụng Đấng ngự đến nhân Danh Chúa. Hoan hô Chúa trên các tầng trời.", "hold": 6 },
         { "speaker": "none", "pose": "handsOver", "posture": "kneel", "hold": 4, "text": "(Linh mục giang tay trên lễ vật)" },
+        { "speaker": "priest", "text": "", "slot": "xin_thanh_than" },
+        {"speaker": "priest", "text": "", "slot": "truyen_phep_banh", "pose": "offer"},
         { "speaker": "none", "pose": "elevate", "hold": 6, "sfx": "bell", "text": "(Truyền phép: giây phút thinh lặng chiêm niệm)" },
         { "speaker": "none", "gesture": "genuflect", "hold": 3, "text": "" },
+        {"speaker": "priest", "text": "", "slot": "truyen_phep_ruou", "pose": "offer"},
         { "speaker": "none", "pose": "elevate", "hold": 6, "sfx": "bell", "text": "(Truyền phép: giây phút thinh lặng chiêm niệm)" },
         { "speaker": "none", "gesture": "genuflect", "hold": 3, "text": "" },
+        {"speaker": "priest", "text": "Đây là mầu nhiệm đức tin.", "slot": "mau_nhiem_duc_tin"},
+        { "speaker": "congregation", "posture": "stand", "text": "Lạy Chúa, chúng con loan truyền Chúa chịu chết, và tuyên xưng Chúa sống lại, cho tới khi Chúa đến." }, 
+        {"speaker": "priest", "text": "", "slot": "cau_nguyen", "pose": "orans"},
         { "speaker": "priest", "pose": "elevate", "text": "Chính nhờ Người, với Người, và trong Người, mọi danh dự và vinh quang đều qua về Chúa là Cha toàn năng, hợp nhất với Chúa Thánh Thần, đến muôn thuở muôn đời." },
         { "speaker": "congregation", "posture": "stand", "text": "Amen." }
       ]
@@ -234,8 +239,13 @@
       "lines": [
         { "speaker": "priest", "pose": "join", "text": "Vâng lệnh Chúa Cứu Thế, và theo lời Người dạy, chúng ta dám nguyện rằng:" },
         { "speaker": "congregation", "text": "Lạy Cha chúng con ở trên trời, chúng con nguyện danh Cha cả sáng, nước Cha trị đến, ý Cha thể hiện dưới đất cũng như trên trời. Xin Cha cho chúng con hôm nay lương thực hằng ngày, và tha nợ chúng con, như chúng con cũng tha kẻ có nợ chúng con. Xin chớ để chúng con sa chước cám dỗ, nhưng cứu chúng con cho khỏi sự dữ." },
+        { "speaker": "priest", "pose": "greet", "text": "và ngày trở lại của Chúa Giêsu Kitô đấng cứu độ chúng con." },
+        { "speaker": "congregation", "text": "Vì vương quyền, uy lực và vinh quang là của Chúa đến muôn đời." },
+        { "speaker": "priest", "pose": "greet", "text": "Chúa hằng sống và hiển trị muôn đời." },
+        { "speaker": "congregation", "text": "Amen" },
         { "speaker": "priest", "pose": "greet", "text": "Bình an của Chúa hằng ở cùng anh chị em." },
         { "speaker": "congregation", "text": "Và ở cùng cha." },
+         { "speaker": "congregation", "text": "Lạy Chiên Thiên Chúa, Đấng xoá tội trần gian, xin thương xót chúng con. Lạy Chiên Thiên Chúa, Đấng xoá tội trần gian, xin thương xót chúng con. Lạy Chiên Thiên Chúa, Đấng xoá tội trần gian, xin ban bình an cho chúng con." },
         { "speaker": "priest", "pose": "elevate", "posture": "kneel", "text": "Đây Chiên Thiên Chúa, đây Đấng xóa tội trần gian. Phúc cho ai được mời đến dự tiệc Chiên Thiên Chúa." },
         { "speaker": "congregation", "text": "Lạy Chúa, con chẳng đáng Chúa ngự vào nhà con, nhưng xin Chúa phán một lời, thì linh hồn con sẽ lành mạnh." },
         { "speaker": "choir", "text": "Thiên Chúa đã xuất hiện trên mặt đất, và sống giữa loài người chúng ta.  (Ca hiệp lễ, Br 3,38)", "hold": 7, "pose": "idle" },

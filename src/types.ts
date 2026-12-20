@@ -19,6 +19,8 @@ export interface Line {
   /** Seconds to show a non-spoken line (choir / action). */
   hold?: number;
   sfx?: 'bell' | 'bells';
+  /** A named place for more text (e.g. "tien_tung"): skipped while its text is empty. */
+  slot?: string;
 }
 
 export interface Cue {
