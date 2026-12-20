@@ -221,7 +221,8 @@
         {"speaker": "priest", "text": "", "slot": "truyen_phep_ruou", "pose": "offer"},
         { "speaker": "none", "pose": "elevate", "hold": 6, "sfx": "bell", "text": "(Truyền phép: giây phút thinh lặng chiêm niệm)" },
         { "speaker": "none", "gesture": "genuflect", "hold": 3, "text": "" },
-        {"speaker": "priest", "text": "", "slot": "mau_nhiem_duc_tin"},
+        {"speaker": "priest", "text": "Đây là mầu nhiệm đức tin.", "slot": "mau_nhiem_duc_tin"},
+        { "speaker": "congregation", "posture": "stand", "text": "Lạy Chúa, chúng con loan truyền Chúa chịu chết, và tuyên xưng Chúa sống lại, cho tới khi Chúa đến." }, 
         {"speaker": "priest", "text": "", "slot": "cau_nguyen", "pose": "orans"},
         { "speaker": "priest", "pose": "elevate", "text": "Chính nhờ Người, với Người, và trong Người, mọi danh dự và vinh quang đều qua về Chúa là Cha toàn năng, hợp nhất với Chúa Thánh Thần, đến muôn thuở muôn đời." },
         { "speaker": "congregation", "posture": "stand", "text": "Amen." }
@@ -238,6 +239,10 @@
       "lines": [
         { "speaker": "priest", "pose": "join", "text": "Vâng lệnh Chúa Cứu Thế, và theo lời Người dạy, chúng ta dám nguyện rằng:" },
         { "speaker": "congregation", "text": "Lạy Cha chúng con ở trên trời, chúng con nguyện danh Cha cả sáng, nước Cha trị đến, ý Cha thể hiện dưới đất cũng như trên trời. Xin Cha cho chúng con hôm nay lương thực hằng ngày, và tha nợ chúng con, như chúng con cũng tha kẻ có nợ chúng con. Xin chớ để chúng con sa chước cám dỗ, nhưng cứu chúng con cho khỏi sự dữ." },
+        { "speaker": "priest", "pose": "greet", "text": "và ngày trở lại của Chúa Giêsu Kitô đấng cứu độ chúng con." },
+        { "speaker": "congregation", "text": "Vì vương quyền, uy lực và vinh quang là của Chúa đến muôn đời." },
+        { "speaker": "priest", "pose": "greet", "text": "Chúa hằng sống và hiển trị muôn đời." },
+        { "speaker": "congregation", "text": "Amen" },
         { "speaker": "priest", "pose": "greet", "text": "Bình an của Chúa hằng ở cùng anh chị em." },
         { "speaker": "congregation", "text": "Và ở cùng cha." },
          { "speaker": "congregation", "text": "Lạy Chiên Thiên Chúa, Đấng xoá tội trần gian, xin thương xót chúng con. Lạy Chiên Thiên Chúa, Đấng xoá tội trần gian, xin thương xót chúng con. Lạy Chiên Thiên Chúa, Đấng xoá tội trần gian, xin ban bình an cho chúng con." },
