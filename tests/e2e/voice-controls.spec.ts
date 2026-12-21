@@ -7,6 +7,33 @@ const NAM_MINH = 'Microsoft NamMinh Online (Natural) - Vietnamese (Vietnam)';
 const HOAI_MY = 'Microsoft HoaiMy Online (Natural) - Vietnamese (Vietnam)';
 
 test.describe('Voice controls', () => {
+  test('Safari: the voice is unlocked by the click on "Bắt đầu", for sentences spoken much later', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true });
+    await page.goto('/');
+    expect(await page.evaluate(() => (window as any).__unlocks ?? 0)).toBe(0);
+    await page.click('#start-btn');
+    // a silent sentence during the click itself, before the entrance recording
+    expect(await page.evaluate(() => (window as any).__unlocks)).toBe(1);
+  });
+
+  test('a sentence the voice fails to say (Edge online voice after a recording) is said again, not skipped', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true, online: [NAM_MINH, HOAI_MY], fail: 2 });
+    const errors = watchErrors(page);
+    await page.goto('/?cue=1');
+    await expect.poll(async () => (await said(page)).map(s => s.text).slice(0, 4), { timeout: 30_000 }).toEqual([FIRST, FIRST, FIRST, 'Amen.']);
+    expect((await said(page))[2].voice).toBe(NAM_MINH); // the online voice works again on the third try
+    errors.check();
+  });
+
+  test('when the online voice keeps failing, a voice on the computer says the sentence', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true, online: [NAM_MINH, HOAI_MY], voices: ['Linh'], onlineFails: true });
+    await page.goto('/?cue=1');
+    // tried 3 times with the online voice, then said by Linh; the Mass then goes on to the next line
+    await expect.poll(async () => (await said(page)).filter(s => s.text === FIRST).map(s => s.voice), { timeout: 30_000 })
+      .toEqual([NAM_MINH, NAM_MINH, NAM_MINH, 'Linh']);
+    await expect.poll(async () => (await said(page)).filter(s => s.text === 'Amen.').at(-1)?.voice, { timeout: 30_000 }).toBe('Linh');
+  });
+
   test('pause stops the browser voice at once; resume repeats the interrupted sentence', async ({ page }) => {
     await fakeSpeech(page, { vietnamese: true, ms: 30_000 });
     const errors = watchErrors(page);

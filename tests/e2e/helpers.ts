@@ -1,17 +1,24 @@
 import { expect, type Page } from '@playwright/test';
 
 /** Replace the browser's speech engine: a fake Vietnamese voice (or none) that records what it is asked to say. */
-export async function fakeSpeech(page: Page, opts: { vietnamese: boolean; ms?: number; voices?: string[]; neverEnd?: boolean }) {
+export async function fakeSpeech(page: Page, opts: { vietnamese: boolean; ms?: number; voices?: string[]; neverEnd?: boolean; online?: string[]; fail?: number; onlineFails?: boolean }) {
   // Tests never depend on the real videos someone may have in public/media/: they answer 404 (the app then
   // uses its voice). Video tests register their own route afterwards, which takes precedence.
   await page.route('**/media/**/*.mp4', r => r.fulfill({ status: 404, body: '' }));
-  await page.addInitScript(({ vietnamese, ms, voices, neverEnd }) => {
+  await page.addInitScript(({ vietnamese, ms, voices, neverEnd, online, fail, onlineFails }) => {
     // Software rendering in headless Chrome is slow: use the app's low-graphics mode unless a test asks otherwise.
     localStorage.setItem('thanhLe.quality', 'low');
     const said: { text: string; lang: string; voice?: string; pitch: number; rate: number; volume: number }[] = [];
     (window as any).__said = said;
     (window as any).__cancels = 0;
-    const vi = (voices ?? ['Fake Tiếng Việt']).map(name => ({ name, lang: 'vi-VN', default: false, localService: true, voiceURI: name }));
+    const vi = [
+      // online: like Edge's "… Online (Natural)" voices, which need Microsoft's service
+      ...(online ?? []).map(name => ({ name, lang: 'vi-VN', default: false, localService: false, voiceURI: name })),
+      ...(voices ?? ['Fake Tiếng Việt']).map(name => ({ name, lang: 'vi-VN', default: false, localService: true, voiceURI: name })),
+    ];
+    // fail: the next N sentences fail ("synthesis-failed"), as an online voice does after a long silence;
+    // onlineFails: an online voice never works (no connection).
+    let failures = fail;
     const en = { name: 'Samantha', lang: 'en-US', default: true, localService: true, voiceURI: 'Samantha' };
     let current: any = null;
     let timer: any = null;
@@ -19,8 +26,15 @@ export async function fakeSpeech(page: Page, opts: { vietnamese: boolean; ms?: n
       speaking: false, paused: false, pending: false,
       getVoices: () => (vietnamese ? [...vi, en] : [en]),
       speak(u: any) {
+        // The silent sentence said on the first click to unlock the voice (Safari) is not part of the Mass.
+        if (!u.text.trim()) { (window as any).__unlocks = ((window as any).__unlocks ?? 0) + 1; setTimeout(() => u.onend?.({}), 0); return; }
         said.push({ text: u.text, lang: u.lang, voice: u.voice?.name, pitch: u.pitch, rate: u.rate, volume: u.volume });
         current = u; synth.speaking = true;
+        if (failures > 0 || (onlineFails && u.voice && !u.voice.localService)) {
+          failures--;
+          timer = setTimeout(() => { synth.speaking = false; current = null; u.onerror?.({ error: 'synthesis-failed' }); }, 50);
+          return;
+        }
         u.onboundary?.({});
         // neverEnd: the engine finishes speaking but never fires onend (a real Chrome bug)
         timer = setTimeout(() => { synth.speaking = false; current = null; if (!neverEnd) u.onend?.({}); }, ms);
@@ -36,7 +50,7 @@ export async function fakeSpeech(page: Page, opts: { vietnamese: boolean; ms?: n
     };
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
     (window as any).SpeechSynthesisUtterance = class { text: string; lang = ''; voice: any = null; rate = 1; pitch = 1; volume = 1; onend: any; onerror: any; onboundary: any; constructor(t: string) { this.text = t; } };
-  }, { vietnamese: opts.vietnamese, ms: opts.ms ?? 300, voices: opts.voices ?? null, neverEnd: opts.neverEnd ?? false });
+  }, { vietnamese: opts.vietnamese, ms: opts.ms ?? 300, voices: opts.voices ?? null, neverEnd: opts.neverEnd ?? false, online: opts.online ?? [], fail: opts.fail ?? 0, onlineFails: opts.onlineFails ?? false });
 }
 
 /** Set a range input like a user dragging then releasing it. */
