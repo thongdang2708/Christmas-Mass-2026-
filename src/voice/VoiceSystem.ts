@@ -28,6 +28,9 @@ export interface Speech { done: Promise<void>; cancel(): void; mode: VoiceMode }
 const keyOf = (s: Speaker): VoiceKey | null =>
   s === 'priest' ? 'priest' : s === 'lector' || s === 'cantor' ? 'lector' : s === 'congregation' || s === 'choir' ? 'congregation' : null;
 
+/** How many times a sentence that failed (an online voice that lost its connection) is tried again. */
+const RETRIES = 2;
+
 export class VoiceSystem {
   readonly listener = new THREE.AudioListener();
   private ctx = this.listener.context;
@@ -40,7 +43,7 @@ export class VoiceSystem {
   private viVoices: SpeechSynthesisVoice[] = [];
   private browserPulse = 0;
   /** Current browser utterance sequence (one line, split into sentences). */
-  private browser: { chunks: string[]; i: number; key: VoiceKey; speaker: Speaker; resolve: () => void; token: number } | null = null;
+  private browser: { chunks: string[]; i: number; key: VoiceKey; speaker: Speaker; resolve: () => void; token: number; tries: number } | null = null;
   private browserToken = 0;
   private utterance: SpeechSynthesisUtterance | null = null; // kept referenced: Chrome drops onend if it is garbage-collected
   private watchdog = 0;
@@ -195,7 +198,7 @@ export class VoiceSystem {
     let resolve!: () => void;
     const done = new Promise<void>(r => { resolve = r; });
     const token = ++this.browserToken;
-    this.browser = { chunks, i: 0, key, speaker, resolve, token };
+    this.browser = { chunks, i: 0, key, speaker, resolve, token, tries: 0 };
     if (!this.paused) this.speakSentence();
     return {
       mode: 'browser',
@@ -210,7 +213,9 @@ export class VoiceSystem {
     if (!b || this.paused || !synth) return;
     const i = b.i;
     const u = new SpeechSynthesisUtterance(b.chunks[i]);
-    const voice = this.voiceFor(b.speaker === 'priest' ? 'priest' : 'reader');
+    // After failed tries, an online voice is given up for this sentence: a voice installed on the computer says it.
+    const chosen = this.voiceFor(b.speaker === 'priest' ? 'priest' : 'reader');
+    const voice = b.tries > RETRIES ? this.viVoices.find(v => v.localService) ?? chosen : chosen;
     const priestVoice = this.voiceFor('priest'), readerVoice = this.voiceFor('reader');
     u.lang = 'vi-VN';
     if (voice) u.voice = voice;
@@ -228,10 +233,22 @@ export class VoiceSystem {
       clearTimeout(this.watchdog);
       if (this.browser !== b) return;
       b.i++;
+      b.tries = 0;
       if (b.i >= b.chunks.length) { this.browser = null; b.resolve(); } else this.speakSentence();
     };
     u.onend = finish;
-    u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') finish(); };
+    u.onerror = e => {
+      if (e.error === 'interrupted' || e.error === 'canceled') return;
+      // Online voices (Edge: "… Online (Natural)") often fail the first sentence after a long silence, e.g.
+      // after a recording: say it again instead of skipping it silently, then with a voice on the computer.
+      if (this.utterance === u && this.browser === b && b.tries <= RETRIES) {
+        b.tries++;
+        this.utterance = null;
+        clearTimeout(this.watchdog);
+        clearTimeout(this.restartTimer);
+        this.restartTimer = window.setTimeout(() => this.speakSentence(), 300);
+      } else finish();
+    };
     this.utterance = u;
     // Watchdog: some engines stop speaking but never fire onend. After the expected duration, continue
     // only once the engine reports it is no longer speaking (never cut a slow voice mid-sentence),
