@@ -32,7 +32,7 @@ const manifestPath = path.join(outDir, 'manifest.json');
 
 const VOICED = new Set(['priest', 'lector', 'cantor', 'congregation', 'choir']);
 // Stage directions in parentheses are shown but not read. Keep in sync with spokenText() in src/types.ts.
-const spokenText = text => text.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+const spokenText = text => text.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim().replace(/\bMaria\b/g, 'Ma-ri-a');
 const lineId = (cue, j) => `${cue.id}_${String(j + 1).padStart(2, '0')}`;
 
 const lines = [];
