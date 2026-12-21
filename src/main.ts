@@ -74,6 +74,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('#nav-pad button'))
 
 let runner: MassRunner;
 let started = false;
+let firstCue = 0; // where the Mass begins: a part chosen while the voices are still loading replaces it
 const params = new URLSearchParams(location.search);
 // ?speed=N plays the Mass N× faster (dev/testing only)
 const speed = import.meta.env.DEV ? Math.max(0.1, Number(params.get('speed') ?? 1)) : 1;
@@ -85,9 +86,9 @@ const ui = new Overlay(mass, {
     await voice.unlock();
     await voiceReady;
     started = true;
-    runner.start(0);
+    runner.start(firstCue);
   },
-  onJump: i => runner.start(i),
+  onJump: i => { if (started) runner.start(i); else firstCue = i; },
   onTogglePause: () => runner.togglePause(),
   onAuto: () => director.setAuto(!director.auto),
   onVoice: (patch, apply) => { voice.updateSettings(patch, apply); video.setVolume(voice.settings.volume, voice.settings.muted); },
@@ -106,17 +107,19 @@ runner.setPaused(true);
 const cueParam = params.get('cue');
 if (cueParam !== null) {
   document.querySelector('#start')!.classList.add('hidden');
-  started = true;
-  voiceReady.then(() => runner.start(Number(cueParam)));
+  firstCue = Number(cueParam);
+  voiceReady.then(() => { started = true; runner.start(firstCue); });
   addEventListener('pointerdown', () => voice.unlock(), { once: true });
 }
 
-voiceReady.then(() => {
+const showVoices = () => {
   ui.setVoiceInfo(voice.recordedCount, voice.browserVoiceName);
   ui.initVoiceControls(voice.settings, voice.availableVoices, {
     priest: voice.voiceFor('priest')?.name ?? null, reader: voice.voiceFor('reader')?.name ?? null,
   });
-});
+};
+voice.onVoicesChange = speaking => { showVoices(); if (speaking) ui.setMode('browser'); };
+voiceReady.then(showVoices);
 
 if (import.meta.env.DEV) {
   // Handle for automated tests (tests/e2e). Not included in production builds.
