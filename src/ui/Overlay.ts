@@ -169,6 +169,12 @@ export class Overlay implements RunnerUI {
     box.innerHTML = `${who ? `<span class="who">${who}</span>` : ''}<span class="text">${body}</span>${MODE_LABEL[mode] ? `<span class="mode">${MODE_LABEL[mode]}</span>` : ''}`;
   }
 
+  /** The line on screen is now voiced differently (a voice became available while it was shown). */
+  setMode(mode: VoiceMode) {
+    const label = document.querySelector('#caption .mode');
+    if (label) label.textContent = MODE_LABEL[mode];
+  }
+
   /** The closing hymn is over: the Mass has ended. */
   finished() {
     const box = $('#caption');

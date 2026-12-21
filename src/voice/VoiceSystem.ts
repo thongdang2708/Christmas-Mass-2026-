@@ -41,6 +41,10 @@ export class VoiceSystem {
   private analysers = new Map<VoiceKey, THREE.AudioAnalyser>();
   private reverbSend: GainNode;
   private viVoices: SpeechSynthesisVoice[] = [];
+  /** Called when the browser's list of Vietnamese voices changes after init(); `speaking`: the line on screen is now said aloud. */
+  onVoicesChange: ((speaking: boolean) => void) | null = null;
+  /** The line shown as a caption only because there is no voice yet: said aloud if one arrives meanwhile. */
+  private unvoiced: { sayAloud(): void } | null = null;
   private browserPulse = 0;
   /** Current browser utterance sequence (one line, split into sentences). */
   private browser: { chunks: string[]; i: number; key: VoiceKey; speaker: Speaker; resolve: () => void; token: number; tries: number } | null = null;
@@ -74,8 +78,20 @@ export class VoiceSystem {
       if (res.ok && res.headers.get('content-type')?.includes('json')) this.manifest = await res.json();
     } catch { /* no recordings yet */ }
     this.viVoices = await vietnameseVoices();
+    // The list can arrive (or grow, with online voices) long after the first wait: keep following it.
+    window.speechSynthesis?.addEventListener?.('voiceschanged', () => this.refreshVoices());
     this.listener.setMasterVolume(this.settings.muted ? 0 : this.settings.volume);
     addEventListener('pagehide', () => window.speechSynthesis?.cancel());
+  }
+
+  private refreshVoices() {
+    const now = installedVietnameseVoices();
+    if (!now.length || now.map(v => v.name).join() === this.availableVoices.join()) return;
+    this.viVoices = now;
+    const line = this.unvoiced;
+    this.unvoiced = null;
+    line?.sayAloud();
+    this.onVoicesChange?.(!!line);
   }
 
   /** Must be called from a user gesture (browser autoplay policy). */
@@ -152,6 +168,7 @@ export class VoiceSystem {
   modeFor(id: string, text: string, speaker?: Speaker): VoiceMode {
     if (speaker === 'congregation' && !this.settings.speakCongregation) return 'captions';
     if (this.manifest[id]?.text === text) return 'recorded';
+    if (!this.viVoices.length) this.refreshVoices(); // a slow browser may have its voices by now
     return this.viVoices.length ? 'browser' : 'captions';
   }
 
@@ -162,13 +179,20 @@ export class VoiceSystem {
     const mode = this.modeFor(id, text, speaker);
     if (mode === 'recorded') return this.playRecorded(key, this.manifest[id].file);
     if (mode === 'browser') return this.speakBrowser(key, speaker, say);
-    let cancelled = false;
-    return {
-      mode,
-      // reading time; a little longer for the people's parts so you can say them yourself
-      done: wait(Math.max(2, say.length * (speaker === 'congregation' ? 0.08 : 0.065))).then(() => { if (cancelled) return; }),
-      cancel: () => { cancelled = true; },
-    };
+    let aloud: Speech | null = null;
+    let resolve!: () => void;
+    const done = new Promise<void>(r => { resolve = r; });
+    const line = { sayAloud: () => { aloud = this.speakBrowser(key, speaker, say); void aloud.done.then(resolve); } };
+    const forget = () => { if (this.unvoiced === line) this.unvoiced = null; };
+    // Captions chosen by the user (the people's parts) stay silent; only a missing voice is waited for.
+    this.unvoiced = this.viVoices.length ? null : line;
+    // reading time; a little longer for the people's parts so you can say them yourself
+    void wait(Math.max(2, say.length * (speaker === 'congregation' ? 0.08 : 0.065))).then(() => {
+      if (aloud) return; // now spoken: the line ends with the voice
+      forget();
+      resolve();
+    });
+    return { mode, done, cancel: () => { forget(); aloud?.cancel(); } };
   }
 
   private playRecorded(key: VoiceKey, file: string): Speech {
@@ -442,15 +466,18 @@ export class VoiceSystem {
 
 async function vietnameseVoices(): Promise<SpeechSynthesisVoice[]> {
   if (!('speechSynthesis' in window)) return [];
-  let voices = speechSynthesis.getVoices();
-  if (!voices.length) {
+  if (!speechSynthesis.getVoices().length) {
     await new Promise<void>(r => {
       speechSynthesis.addEventListener('voiceschanged', () => r(), { once: true });
       setTimeout(r, 1500);
     });
-    voices = speechSynthesis.getVoices();
   }
-  return voices.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith('vi'));
+  return installedVietnameseVoices();
+}
+
+function installedVietnameseVoices(): SpeechSynthesisVoice[] {
+  if (!('speechSynthesis' in window)) return [];
+  return speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().replace('_', '-').startsWith('vi'));
 }
 
 export interface VoiceSettings {

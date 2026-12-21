@@ -16,6 +16,44 @@ test.describe('Voice controls', () => {
     expect(await page.evaluate(() => (window as any).__unlocks)).toBe(1);
   });
 
+  test('voices that load slowly (Chrome): a part clicked later is spoken, not only captioned', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true, voicesAfter: 8000 });
+    await page.goto('/');
+    await page.click('#start-btn');
+    await expect.poll(() => debug(page, 'm.started'), { timeout: 30_000 }).toBe(true);
+    expect(await debug(page, 'm.voice.availableVoices.length')).toBe(0); // gave up waiting: no voice yet
+    await page.waitForFunction(() => speechSynthesis.getVoices().length > 0);
+    await page.locator('#chapters button', { hasText: 'Dấu Thánh Giá' }).click();
+    await expect.poll(async () => (await said(page)).map(s => s.text), { timeout: 30_000 }).toContain(FIRST);
+    await expect(page.locator('#voice-priest option')).toHaveCount(2); // the voice picker is filled too
+  });
+
+  test('a voice that arrives while a line is only captioned says that line at once', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true, ms: 30_000, voicesAfter: 9000 });
+    await page.goto('/');
+    await page.click('#start-btn');
+    await expect.poll(() => debug(page, 'm.started'), { timeout: 30_000 }).toBe(true);
+    await page.locator('#chapters button', { hasText: 'Bài giảng' }).click(); // begins with a long line
+    await expect(caption(page).locator('.mode')).toHaveText('💬 Phụ đề');
+    const line = await caption(page).locator('.text').textContent();
+    await expect.poll(async () => (await said(page)).length, { timeout: 30_000 }).toBe(1);
+    expect(line!.startsWith((await said(page))[0].text)).toBe(true); // the same line, from its beginning
+    await expect(caption(page).locator('.mode')).toHaveText('🗣 Giọng trình duyệt');
+    await page.locator('#chapters button', { hasText: 'Dấu Thánh Giá' }).click(); // and a jump still stops it
+    await expect.poll(async () => (await said(page)).map(s => s.text).at(-1)).toBe(FIRST);
+  });
+
+  test('a part clicked right after "Bắt đầu" is not replaced by the beginning of the Mass', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true, ms: 30_000, voicesAfter: 1000 });
+    await page.goto('/');
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>('#start-btn')!.click();
+      [...document.querySelectorAll<HTMLElement>('#chapters button')].find(b => b.textContent!.startsWith('Dấu Thánh Giá'))!.click();
+    });
+    await expect.poll(async () => (await said(page)).map(s => s.text), { timeout: 30_000 }).toEqual([FIRST]);
+    expect(await debug(page, 'm.runner.index')).toBe(1);
+  });
+
   test('a sentence the voice fails to say (Edge online voice after a recording) is said again, not skipped', async ({ page }) => {
     await fakeSpeech(page, { vietnamese: true, online: [NAM_MINH, HOAI_MY], fail: 2 });
     const errors = watchErrors(page);

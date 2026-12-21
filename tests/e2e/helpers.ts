@@ -1,11 +1,11 @@
 import { expect, type Page } from '@playwright/test';
 
 /** Replace the browser's speech engine: a fake Vietnamese voice (or none) that records what it is asked to say. */
-export async function fakeSpeech(page: Page, opts: { vietnamese: boolean; ms?: number; voices?: string[]; neverEnd?: boolean; online?: string[]; fail?: number; onlineFails?: boolean }) {
+export async function fakeSpeech(page: Page, opts: { vietnamese: boolean; ms?: number; voices?: string[]; neverEnd?: boolean; online?: string[]; fail?: number; onlineFails?: boolean; voicesAfter?: number }) {
   // Tests never depend on the real videos someone may have in public/media/: they answer 404 (the app then
   // uses its voice). Video tests register their own route afterwards, which takes precedence.
   await page.route('**/media/**/*.mp4', r => r.fulfill({ status: 404, body: '' }));
-  await page.addInitScript(({ vietnamese, ms, voices, neverEnd, online, fail, onlineFails }) => {
+  await page.addInitScript(({ vietnamese, ms, voices, neverEnd, online, fail, onlineFails, voicesAfter }) => {
     // Software rendering in headless Chrome is slow: use the app's low-graphics mode unless a test asks otherwise.
     localStorage.setItem('thanhLe.quality', 'low');
     const said: { text: string; lang: string; voice?: string; pitch: number; rate: number; volume: number }[] = [];
@@ -24,7 +24,8 @@ export async function fakeSpeech(page: Page, opts: { vietnamese: boolean; ms?: n
     let timer: any = null;
     const synth = {
       speaking: false, paused: false, pending: false,
-      getVoices: () => (vietnamese ? [...vi, en] : [en]),
+      // voicesAfter: the browser gives an empty list for the first N ms (Chrome while its voices load)
+      getVoices: () => (performance.now() < voicesAfter ? [] : vietnamese ? [...vi, en] : [en]),
       speak(u: any) {
         // The silent sentence said on the first click to unlock the voice (Safari) is not part of the Mass.
         if (!u.text.trim()) { (window as any).__unlocks = ((window as any).__unlocks ?? 0) + 1; setTimeout(() => u.onend?.({}), 0); return; }
@@ -46,11 +47,14 @@ export async function fakeSpeech(page: Page, opts: { vietnamese: boolean; ms?: n
         synth.speaking = false;
       },
       pause() { synth.paused = true; }, resume() { synth.paused = false; },
-      addEventListener() {}, removeEventListener() {},
+      addEventListener(type: string, fn: () => void) {
+        if (type === 'voiceschanged' && voicesAfter) setTimeout(fn, Math.max(0, voicesAfter - performance.now()) + 20);
+      },
+      removeEventListener() {},
     };
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
     (window as any).SpeechSynthesisUtterance = class { text: string; lang = ''; voice: any = null; rate = 1; pitch = 1; volume = 1; onend: any; onerror: any; onboundary: any; constructor(t: string) { this.text = t; } };
-  }, { vietnamese: opts.vietnamese, ms: opts.ms ?? 300, voices: opts.voices ?? null, neverEnd: opts.neverEnd ?? false, online: opts.online ?? [], fail: opts.fail ?? 0, onlineFails: opts.onlineFails ?? false });
+  }, { vietnamese: opts.vietnamese, ms: opts.ms ?? 300, voices: opts.voices ?? null, neverEnd: opts.neverEnd ?? false, online: opts.online ?? [], fail: opts.fail ?? 0, onlineFails: opts.onlineFails ?? false, voicesAfter: opts.voicesAfter ?? 0 });
 }
 
 /** Set a range input like a user dragging then releasing it. */
