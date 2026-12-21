@@ -74,4 +74,10 @@ export const isVoiced = (s: Speaker) =>
  * The words actually read aloud: stage directions in parentheses, e.g. "(Ca đoàn hát ca tiến lễ)", are shown
  * in the caption but not spoken. Keep in sync with spokenText() in scripts/generate-voice.mjs.
  */
-export const spokenText = (text: string) => text.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+export const spokenText = (text: string) => sayNames(text.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim());
+
+/**
+ * Names the Vietnamese voices misread. In Vietnamese spelling "ia" is read "iơ" (as in "mía"), so "Maria"
+ * came out as "Ma-ri-ơ"; written with hyphens each syllable is read as it is. The caption keeps the original.
+ */
+const sayNames = (text: string) => text.replace(/\bMaria\b/g, 'Ma-ri-a');

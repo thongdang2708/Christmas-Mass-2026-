@@ -23,4 +23,10 @@ describe('spokenText: stage directions are shown but not read', () => {
     expect(spokenText('(Ca đoàn hát ca tiến lễ)')).toBe('');
     expect(spokenText('Ha-lê-lui-a. Ha-lê-lui-a.')).toBe('Ha-lê-lui-a. Ha-lê-lui-a.');
   });
+
+  it('"Maria" is read Ma-ri-a, not "Ma-ri-ơ" (Vietnamese spelling reads "ia" as "iơ")', () => {
+    expect(spokenText('Đức Bà Maria trọn đời đồng trinh')).toBe('Đức Bà Ma-ri-a trọn đời đồng trinh');
+    expect(spokenText('Trinh Nữ Maria, và')).toBe('Trinh Nữ Ma-ri-a, và');
+    expect(spokenText('Đức Ma-ri-a')).toBe('Đức Ma-ri-a');
+  });
 });

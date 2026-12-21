@@ -316,3 +316,24 @@ test.describe('Whole Mass', () => {
     errors.check();
   });
 });
+
+test.describe('Layout', () => {
+  for (const [w, h] of [[1100, 700], [1280, 720], [1440, 900]]) {
+    test(`the caption is never hidden behind the menu (${w}×${h})`, async ({ page }) => {
+      await fakeSpeech(page, { vietnamese: true, ms: 60_000 });
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/?cue=8');
+      await page.mouse.click(w / 2, 40);
+      const caption = page.locator('#caption');
+      await expect(caption).toBeVisible({ timeout: 30_000 });
+      // the longest kind of text: a whole paragraph of a reading
+      await caption.locator('.text').evaluate(e => { e.textContent = 'Khi đã đủ thời gian cho các ông bà được thanh tẩy theo luật Mô-sê, bà Ma-ri-a và ông Giu-se đem con lên Giê-ru-sa-lem, để tiến dâng cho Chúa. '.repeat(6); });
+      const box = async (s: string) => (await page.locator(s).boundingBox())!;
+      const c = await box('#caption'), m = await box('#panel');
+      expect(c.x + c.width, 'caption right edge vs menu left edge').toBeLessThanOrEqual(m.x);
+      expect(c.x).toBeGreaterThanOrEqual(0);
+      expect(c.y, 'the caption stays in the lower part of the screen').toBeGreaterThan(h * 0.4);
+    });
+  }
+});
+
