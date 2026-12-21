@@ -45,6 +45,7 @@ export class VoiceSystem {
   /** Current browser utterance sequence (one line, split into sentences). */
   private browser: { chunks: string[]; i: number; key: VoiceKey; speaker: Speaker; resolve: () => void; token: number; tries: number } | null = null;
   private browserToken = 0;
+  private voiceUnlocked = false;
   private utterance: SpeechSynthesisUtterance | null = null; // kept referenced: Chrome drops onend if it is garbage-collected
   private watchdog = 0;
   private paused = false;
@@ -79,6 +80,14 @@ export class VoiceSystem {
 
   /** Must be called from a user gesture (browser autoplay policy). */
   async unlock() {
+    // Safari lets the browser voice speak only if it first spoke during a click. The first real sentence may
+    // come much later (after the entrance recording), so say a silent one now, before anything is awaited.
+    if (!this.voiceUnlocked && 'speechSynthesis' in window) {
+      this.voiceUnlocked = true;
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+    }
     if (this.ctx.state !== 'running') await this.ctx.resume();
   }
 

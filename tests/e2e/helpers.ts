@@ -26,6 +26,8 @@ export async function fakeSpeech(page: Page, opts: { vietnamese: boolean; ms?: n
       speaking: false, paused: false, pending: false,
       getVoices: () => (vietnamese ? [...vi, en] : [en]),
       speak(u: any) {
+        // The silent sentence said on the first click to unlock the voice (Safari) is not part of the Mass.
+        if (!u.text.trim()) { (window as any).__unlocks = ((window as any).__unlocks ?? 0) + 1; setTimeout(() => u.onend?.({}), 0); return; }
         said.push({ text: u.text, lang: u.lang, voice: u.voice?.name, pitch: u.pitch, rate: u.rate, volume: u.volume });
         current = u; synth.speaking = true;
         if (failures > 0 || (onlineFails && u.voice && !u.voice.localService)) {

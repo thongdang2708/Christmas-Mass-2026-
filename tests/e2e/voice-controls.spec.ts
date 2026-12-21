@@ -7,6 +7,15 @@ const NAM_MINH = 'Microsoft NamMinh Online (Natural) - Vietnamese (Vietnam)';
 const HOAI_MY = 'Microsoft HoaiMy Online (Natural) - Vietnamese (Vietnam)';
 
 test.describe('Voice controls', () => {
+  test('Safari: the voice is unlocked by the click on "Bắt đầu", for sentences spoken much later', async ({ page }) => {
+    await fakeSpeech(page, { vietnamese: true });
+    await page.goto('/');
+    expect(await page.evaluate(() => (window as any).__unlocks ?? 0)).toBe(0);
+    await page.click('#start-btn');
+    // a silent sentence during the click itself, before the entrance recording
+    expect(await page.evaluate(() => (window as any).__unlocks)).toBe(1);
+  });
+
   test('a sentence the voice fails to say (Edge online voice after a recording) is said again, not skipped', async ({ page }) => {
     await fakeSpeech(page, { vietnamese: true, online: [NAM_MINH, HOAI_MY], fail: 2 });
     const errors = watchErrors(page);
