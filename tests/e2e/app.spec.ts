@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { caption, fakeSpeech, makeWav, watchErrors } from './helpers';
+import { caption, fakeSpeech, makeWav, said, watchErrors } from './helpers';
 
 const debug = (page: import('@playwright/test').Page, fn: string) => page.evaluate(`(() => { const m = window.__thanhLe; return ${fn}; })()`);
 
@@ -335,5 +335,48 @@ test.describe('Layout', () => {
       expect(c.y, 'the caption stays in the lower part of the screen').toBeGreaterThan(h * 0.4);
     });
   }
-});
 
+  for (const [w, h] of [[320, 568], [390, 844], [667, 375], [844, 390], [768, 1024]]) {
+    test(`phones and tablets: nothing overlaps or leaves the screen (${w}×${h})`, async ({ page }) => {
+      await fakeSpeech(page, { vietnamese: true, ms: 60_000, voices: ['Một giọng đọc tiếng Việt có tên rất dài (Natural Premium Enhanced)'] });
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/');
+      // the whole start card can be reached, by scrolling if needed
+      expect(await page.locator('#start').evaluate(e => {
+        const card = e.querySelector('.card')!;
+        const top = card.getBoundingClientRect().top;
+        e.scrollTop = e.scrollHeight;
+        const bottom = card.getBoundingClientRect().bottom;
+        e.scrollTop = 0;
+        return top >= 0 && bottom <= innerHeight + 1;
+      }), 'start card reachable').toBe(true);
+      await page.click('#start-btn');
+      const text = page.locator('#caption .text');
+      // the missing video has been given up and the voice is speaking: the caption stays as it is from now on
+      await expect.poll(async () => (await said(page)).length, { timeout: 30_000 }).toBeGreaterThan(0);
+      await expect(text).toBeVisible();
+      await text.evaluate(e => { e.textContent = 'Khi đã đủ thời gian cho các ông bà được thanh tẩy theo luật Mô-sê, bà Ma-ri-a và ông Giu-se đem con lên Giê-ru-sa-lem. '.repeat(8); });
+      const box = async (s: string) => {
+        const b = (await page.locator(s).boundingBox())!;
+        expect(b.x, `${s} left`).toBeGreaterThanOrEqual(0);
+        expect(b.y, `${s} top`).toBeGreaterThanOrEqual(0);
+        expect(b.x + b.width, `${s} right`).toBeLessThanOrEqual(w);
+        expect(b.y + b.height, `${s} bottom`).toBeLessThanOrEqual(h);
+        return b;
+      };
+      const boxes = { caption: await box('#caption'), controls: await box('#controls'), pad: await box('#nav-pad') };
+      const apart = (a: typeof boxes.pad, b: typeof boxes.pad) =>
+        a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+      expect(apart(boxes.caption, boxes.controls), 'caption / controls').toBe(true);
+      expect(apart(boxes.caption, boxes.pad), 'caption / camera pad').toBe(true);
+      expect(apart(boxes.controls, boxes.pad), 'controls / camera pad').toBe(true);
+
+      await page.click('#btn-voice');
+      await box('#voice-panel');
+      // the fields fit the settings box: no sideways scrolling
+      expect(await page.locator('#voice-panel').evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+      await page.click('#btn-voice'); // the button is not covered by the box it opens
+      await expect(page.locator('#voice-panel')).toBeHidden();
+    });
+  }
+});
